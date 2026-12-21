@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>스쿼트 알람 — 버튼으로 못 끄는 알람</title>
+  <meta name="description" content="폰 카메라 앞에서 스쿼트 5개를 해야만 꺼지는 100% 브라우저 로컬 AI 자세 인식 알람. 설치 없이 링크로 바로.">
+  <meta name="theme-color" content="#0B0D12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="스쿼트 알람">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="스쿼트 알람 — 버튼으로 못 끄는 알람">
+  <meta property="og:description" content="알람을 끄려면 스쿼트 5개. 100% 기기 내 AI 자세 인식.">
+  <meta property="og:url" content="https://dailyapplab.github.io/squatalarm/">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body data-view="home">
+<div id="app">
+
+  <!-- 홈 -->
+  <section id="view-home" class="view view-home active" aria-label="홈">
+    <header id="topbar">
+      <button class="brand" id="brandBtn" aria-label="스쿼트 알람 홈">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <rect width="40" height="40" rx="12" fill="#C8FF3D"/>
+            <circle cx="24.5" cy="11.5" r="3.4" fill="#0B0D12"/>
+            <path d="M22.5 16.5 L16.5 23 L9 26.5 M16.5 23 L10 27.5 L19.5 34 L28 34" fill="none" stroke="#0B0D12" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">스쿼트 알람 <small>SQUAT ALARM</small></span>
+      </button>
+      <div class="chips">
+        <button class="chip" id="streakChip" title="연속 기상">🔥 0일</button>
+        <button class="chip chip-pro" id="proChip" title="Pro">PRO</button>
+      </div>
+    </header>
+
+    <div class="home-scroll">
+      <div class="hero">
+        <div class="hero-date" id="todayLabel">오늘</div>
+        <div class="hero-clock" id="nowClock">07:00</div>
+        <div class="hero-sub">버튼으로 못 끄는 알람</div>
+      </div>
+
+      <section class="card alarm-card">
+        <div class="alarm-head">
+          <span class="kicker">ALARM TIME</span>
+          <label class="switch" aria-label="알람 켜기/끄기">
+            <input type="checkbox" id="alarmEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="alarm-time-row">
+          <input type="time" id="alarmTime" class="alarm-time-input" value="07:00" aria-label="알람 시간">
+          <div class="alarm-time-display" id="alarmTimeDisplay">07:00</div>
+        </div>
+        <p class="alarm-hint" id="alarmHint">알람 시간을 정하고 켜 두세요. <b>끄기 버튼은 없습니다.</b></p>
+        <button class="cta cta-primary" id="btnSaveAlarm">이 시간으로 알람 설정</button>
+        <button class="cta cta-alarm" id="btnTestAlarm">
+          <span class="bell" aria-hidden="true">⏰</span> 테스트 알람 바로 울리기
+        </button>
+        <p class="micro-note">이 탭이 열려 있을 때 알람이 울려요 · 소리는 이 기기에서만 재생됩니다</p>
+      </section>
+
+      <section class="card steps-card">
+        <h3>알람이 울리면</h3>
+        <ol class="steps">
+          <li><b>1</b><span>끄기 버튼 대신 <strong>카메라</strong>가 켜져요</span></li>
+          <li><b>2</b><span>AI가 <strong>무릎·엉덩이 관절</strong>을 보고 스쿼트를 셉니다</span></li>
+          <li><b>3</b><span><strong>스쿼트 5개</strong>를 마치면 그때 알람이 꺼져요</span></li>
+        </ol>
+      </section>
+
+      <div class="privacy-note">
+        <span class="lock" aria-hidden="true">🔒</span>
+        <span>영상은 서버로 절대 전송되지 않으며 100% 기기 내에서 처리됩니다</span>
+      </div>
+
+      <section class="stats-row" aria-label="기록">
+        <div class="stat"><b id="statStreak">0일</b><span>연속 기상</span></div>
+        <div class="stat"><b id="statReps">0회</b><span>누적 스쿼트</span></div>
+        <div class="stat"><b id="statBest">0일</b><span>최고 기록</span></div>
+      </section>
+
+      <button class="pro-banner" id="btnProBanner">
+        <span class="pro-ico" aria-hidden="true">👑</span>
+        <span class="pro-text">
+          <b>스쿼트 알람 Pro</b>
+          <small>횟수·종목 커스텀 · 강제 볼륨 모드</small>
+        </span>
+        <span class="pro-price">3,900원</span>
+      </button>
+
+      <button class="demo-link" id="btnDemoFromHome">📷 카메라 없이 체험 · 데모 모션 시뮬레이터</button>
+    </div>
+  </section>
+
+  <!-- 알람 울리는 중 (미션) -->
+  <section id="view-alarm" class="view view-alarm" aria-label="알람">
+    <div class="alarm-bg" aria-hidden="true"></div>
+    <div class="alarm-inner">
+      <div class="alarm-top">
+        <span class="alarm-live"><i></i> ALARM</span>
+        <span class="alarm-clock" id="alarmClock">07:00</span>
+        <span class="alarm-mode" id="alarmMode">테스트 알람</span>
+      </div>
+
+      <div class="alarm-title-wrap">
+        <div class="alarm-kicker">끄기 버튼은 없습니다 · 스쿼트 5개 미션</div>
+        <h1 class="alarm-remaining" aria-live="assertive">
+          <span id="remainingNum">5</span><small>회 남음</small>
+        </h1>
+        <div class="alarm-dots" id="alarmDots" aria-hidden="true"></div>
+      </div>
+
+      <div class="camera-stage" id="cameraStage">
+        <video id="cam" playsinline autoplay muted></video>
+        <canvas id="poseCanvas"></canvas>
+        <div class="stage-badge">🔒 100% 기기 내 처리</div>
+        <div class="demo-badge" id="demoBadge" hidden>DEMO · 모션 시뮬레이터</div>
+        <div class="rep-pop" id="repPop" aria-hidden="true"></div>
+        <div class="camera-status" id="cameraStatus">카메라 준비 중…</div>
+
+        <div class="camera-fallback" id="cameraFallback" hidden>
+          <div class="fallback-ico">📷</div>
+          <div class="fallback-title" id="fallbackTitle">카메라를 켤 수 없어요</div>
+          <p class="fallback-text" id="fallbackText">카메라 권한을 허용하거나, 아래 데모 모션 시뮬레이터로 바로 체험해 보세요.</p>
+          <button class="cta cta-primary" id="btnFallbackRetry">카메라 다시 시도</button>
+        </div>
+      </div>
+
+      <div class="mission-meta">
+        <div class="knee-row">
+          <span class="knee-chip">무릎 각도 <b id="kneeVal">--°</b></span>
+          <span class="cue" id="missionCue">카메라 앞에서 스쿼트 5개!</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="missionBar"></div></div>
+      </div>
+
+      <div class="alarm-bottom">
+        <button class="btn-ghost" id="btnRetryCam">카메라 다시 시도</button>
+        <button class="btn-ghost" id="btnDemoToggle">데모 모션 시뮬레이터</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기상 완료 -->
+  <section id="view-done" class="view view-done" aria-label="기상 완료">
+    <div class="done-glow" aria-hidden="true"></div>
+    <div class="done-inner">
+      <div class="done-badge">알람 OFF</div>
+      <div class="done-ico" aria-hidden="true">🌅</div>
+      <h1 class="done-title">기상 완료!</h1>
+      <p class="done-sub">스쿼트 5개로 오늘의 알람을 껐어요</p>
+      <div class="done-streak">🔥 연속 <b id="doneStreak">1</b>일째</div>
+      <div class="done-summary" id="doneSummary">오늘 07:00 알람 · 스쿼트 5/5 완료</div>
+      <button class="cta cta-primary" id="btnDoneHome">홈으로</button>
+    </div>
+  </section>
+</div>
+
+<!-- Pro 안내 모달 (결제 없음 · 향후 출시 안내) -->
+<div id="proModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+  <div class="modal-sheet">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <button class="icon-btn modal-close" id="proClose" aria-label="닫기">✕</button>
+    <div class="pro-head">
+      <span class="pro-ico" aria-hidden="true">👑</span>
+      <div>
+        <h2 id="proTitle">스쿼트 알람 Pro</h2>
+        <div class="pro-price-line">3,900원 <span>/ $2.99</span> <em>출시 예정</em></div>
+      </div>
+    </div>
+    <ul class="pro-list">
+      <li><b>횟수 커스텀</b><span>스쿼트 5회 → 원하는 횟수로</span></li>
+      <li><b>종목 커스텀</b><span>점핑잭 · 팔굽혀펴기 · 물컵 들기</span></li>
+      <li><b>연속 기록</b><span>주간·월간 기상 기록과 배지</span></li>
+      <li><b>강제 볼륨 모드</b><span>볼륨을 줄여도 알람이 작아지지 않음</span></li>
+    </ul>
+    <p class="modal-note">Pro는 아직 출시 전이에요. 지금은 어떤 결제도 진행되지 않습니다.</p>
+    <button class="cta cta-primary" id="proCloseBtn">알겠어요</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
