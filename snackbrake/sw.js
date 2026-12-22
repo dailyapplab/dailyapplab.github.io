@@ -1,10 +1,10 @@
-// 야식 브레이크 (SnackBrake) — 서비스 워커 (앱 셸 오프라인 캐시)
-const CACHE = 'snackbrake-shell-v2';
+// 야식 브레이크 (SnackBrake · 사진 한 장 야식 판정기) — 서비스 워커 (앱 셸 오프라인 캐시)
+// 분석 API(POST)는 캐시하지 않는다.
+const CACHE = 'snackbrake-shell-v3';
 const ASSETS = [
   './',
   './index.html',
   './css/app.css',
-  './js/foods.js',
   './js/calc.js',
   './js/app.js',
   './manifest.webmanifest',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // CDN(폰트 등)은 브라우저에 맡긴다.
+  // CDN(폰트 등)·다른 출처(분석 API)는 브라우저에 맡긴다.
   if (url.origin !== location.origin) return;
 
   // 페이지 이동: 네트워크 우선 → 실패 시 캐시된 index.html

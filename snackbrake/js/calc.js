@@ -1,4 +1,4 @@
-/* 야식 브레이크 (SnackBrake) — 계산 엔진 (순수 함수, 외부 전송 없음) */
+/* 야식 브레이크 비전 (SnackBrake Vision) — 계산 엔진 (순수 함수, 사진 전송 외 외부 통신 없음) */
 (function (root) {
   'use strict';
 
@@ -8,21 +8,11 @@
     weight: 70         // 내 체중 (kg)
   });
 
-  // 야식 메뉴 원터치 칩 (칼로리·소화시간 자동 매핑, 직접 수정 가능)
-  var MENUS = Object.freeze([
-    { id: 'chicken', emoji: '🍗', name: '치킨 반마리', kcal: 920, digest: 4.5 },
-    { id: 'ramen',   emoji: '🍜', name: '봉지라면 1개', kcal: 500, digest: 3.0 },
-    { id: 'tteok',   emoji: '🌶️', name: '떡볶이 1인분', kcal: 680, digest: 3.5 },
-    { id: 'mala',    emoji: '🥘', name: '마라탕 1인분', kcal: 780, digest: 4.0 },
-    { id: 'pizza',   emoji: '🍕', name: '피자 2조각', kcal: 620, digest: 3.5 },
-    { id: 'ice',     emoji: '🍨', name: '아이스크림 1통', kcal: 460, digest: 2.0 }
-  ]);
-
   // 상쇄 운동 공식 (고정)
   var RUN_KCAL_PER_KG_H = 8.0;   // 러닝 ~8.0 kcal/kg/h
   var WALK_KCAL_PER_KG_H = 4.0;  // 빠르게 걷기 ~4.0 kcal/kg/h
 
-  // 신호등 3단계 규칙 (앱 체크 줄에 그대로 표시)
+  // 신호등 3단계 규칙 (야식 브레이크 v1 과 동일)
   var RULES = Object.freeze({
     lateNightFrom: 22 * 60,   // 22:00 이후는 위험
     lateNightUntil: 5 * 60,   // 00:00~04:59도 위험
@@ -34,6 +24,7 @@
   });
 
   var LEVEL_LABEL = { safe: '초록불', caution: '노랑불', danger: '빨간불' };
+  var CONFIDENCE_LABEL = { low: '신뢰도 낮음', medium: '신뢰도 보통', high: '신뢰도 높음' };
 
   function toNumber(v) {
     if (typeof v === 'number') return isFinite(v) ? v : NaN;
@@ -104,21 +95,63 @@
     };
   }
 
-  function sanitizeMenu(raw) {
+  /**
+   * 비전 AI 응답(또는 저장된 분석)을 안전한 모양으로 정리한다.
+   * items: [{name, amount, kcal, digest_hours}] (최대 8개)
+   */
+  function sanitizeAnalysis(raw) {
     raw = raw || {};
-    var name = (raw.name === null || raw.name === undefined) ? '' : String(raw.name).trim();
-    if (!name) name = '야식';
-    if (name.length > 24) name = name.slice(0, 23) + '…';
-    var kcal = Math.round(clampNum(raw.kcal, 1, 5000, 500));
-    var digest = Math.round(clampNum(raw.digest, 0.5, 12, 3) * 10) / 10;
-    return { name: name, kcal: kcal, digest: digest };
+    var items = [];
+    if (Array.isArray(raw.items)) {
+      for (var i = 0; i < raw.items.length && items.length < 8; i++) {
+        var it = raw.items[i] || {};
+        var name = String(it.name === null || it.name === undefined ? '' : it.name).trim();
+        if (!name) continue;
+        if (name.length > 30) name = name.slice(0, 29) + '…';
+        var amount = String(it.amount === null || it.amount === undefined ? '' : it.amount).trim();
+        if (amount.length > 20) amount = amount.slice(0, 19) + '…';
+        items.push({
+          name: name,
+          amount: amount || '1인분',
+          kcal: Math.round(clampNum(it.kcal, 0, 3000, 0)),
+          digest_hours: Math.round(clampNum(it.digest_hours, 0.5, 12, 2.0) * 10) / 10
+        });
+      }
+    }
+    var total = 0;
+    for (var j = 0; j < items.length; j++) total += items[j].kcal;
+    total = Math.round(clampNum(raw.total_kcal, 0, 8000, total));
+    if (items.length && !total) total = Math.min(8000, sumItems(items));
+    var digest = Math.round(clampNum(raw.digest_hours, 0.5, 12, maxDigest(items)) * 10) / 10;
+    var conf = String(raw.confidence || 'medium').toLowerCase();
+    if (conf !== 'low' && conf !== 'medium' && conf !== 'high') conf = 'medium';
+    var summary = String(raw.summary === null || raw.summary === undefined ? '' : raw.summary).trim();
+    if (!summary && items.length) {
+      summary = items.map(function (it) { return it.name + ' ' + it.amount; }).join(' · ');
+    }
+    return {
+      is_food: items.length > 0,
+      summary: summary.slice(0, 140),
+      items: items,
+      total_kcal: total,
+      digest_hours: digest,
+      confidence: conf,
+      note: String(raw.note === null || raw.note === undefined ? '' : raw.note).trim().slice(0, 160)
+    };
   }
 
-  function menuById(id) {
-    for (var i = 0; i < MENUS.length; i++) {
-      if (MENUS[i].id === id) return MENUS[i];
+  function sumItems(items) {
+    var t = 0;
+    for (var i = 0; i < items.length; i++) t += items[i].kcal;
+    return t;
+  }
+
+  function maxDigest(items) {
+    var m = 0.5;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].digest_hours > m) m = items[i].digest_hours;
     }
-    return MENUS[1]; // 기본: 봉지라면 1개
+    return m;
   }
 
   /**
@@ -150,31 +183,53 @@
   }
 
   /**
-   * [시킬까?] 판정.
-   * input: { time: 'HH:MM', name, kcal, digest (시간) }
+   * 인분/수량 배율 (0.5x / 1x / 1.5x / 2x).
+   * - 칼로리: ×mult
+   * - 소화 시간: ×(0.5 + 0.5×mult) — 양이 2배면 소화는 약 1.5배 (1x는 원값 그대로)
    */
-  function simulate(input, settings) {
-    input = input || {};
-    var s = sanitizeSettings(settings);
-    var m = sanitizeMenu(input);
+  function scalePortion(kcal, digest, mult) {
+    var m = clampNum(mult, 0.25, 4, 1);
+    var k = Math.max(1, Math.round((toNumber(kcal) || 0) * m));
+    var d = Math.round((toNumber(digest) || 0) * (0.5 + 0.5 * m) * 10) / 10;
+    return { kcal: k, digest: d, mult: m };
+  }
 
-    var nowMin = parseTime(input.time);
-    if (!isFinite(nowMin)) nowMin = parseTime(input.nowDefault || '23:00');
+  /**
+   * [이거 먹어도 돼?] 판정.
+   * analysis: {summary, items, total_kcal, digest_hours, confidence, note}
+   * opts: { time:'HH:MM', mult:1, kcalOverride:null|number }
+   */
+  function simulate(analysis, settings, opts) {
+    opts = opts || {};
+    var s = sanitizeSettings(settings);
+    var a = sanitizeAnalysis(analysis);
+    if (!a.items.length) return null;
+
+    var mult = clampNum(opts.mult, 0.25, 4, 1);
+    var overrideVal = toNumber(opts.kcalOverride);
+    var hasOverride = isFinite(overrideVal) && overrideVal >= 1 && overrideVal <= 8000;
+    var baseKcal = hasOverride ? Math.round(overrideVal) : a.total_kcal;
+    var scaled = scalePortion(baseKcal, a.digest_hours, mult);
+    var kcal = scaled.kcal;
+    var digest = scaled.digest;
+
+    var nowMin = parseTime(opts.time);
+    if (!isFinite(nowMin)) nowMin = 23 * 60;
     var bedMin = parseTime(s.bedtime);
     var untilBed = untilBedMinutes(nowMin, bedMin);
 
-    var digestMin = Math.round(m.digest * 60);
-    var digestEndMin = nowMin + digestMin;             // 절대 분 (자정 넘어갈 수 있음)
+    var digestMin = Math.round(digest * 60);
+    var digestEndMin = nowMin + digestMin;
     var digestEndClock = ((digestEndMin % 1440) + 1440) % 1440;
     var completionLabel = formatClockLabel(digestEndClock);
 
     var isLateNight = (nowMin >= RULES.lateNightFrom) || (nowMin < RULES.lateNightUntil);
-    var highCal = m.kcal >= RULES.highKcal;
+    var highCal = kcal >= RULES.highKcal;
     var digestionAfterBed = untilBed <= 0 ? true : (digestMin > untilBed);
 
     // 상쇄 운동 시간 (러닝 8.0 kcal/kg/h, 빠르게 걷기 4.0 kcal/kg/h)
-    var runMinExact = m.kcal / (s.weight * RUN_KCAL_PER_KG_H) * 60;
-    var walkMinExact = m.kcal / (s.weight * WALK_KCAL_PER_KG_H) * 60;
+    var runMinExact = kcal / (s.weight * RUN_KCAL_PER_KG_H) * 60;
+    var walkMinExact = kcal / (s.weight * WALK_KCAL_PER_KG_H) * 60;
     var runMin = Math.max(1, Math.round(runMinExact));
     var walkMin = Math.max(1, Math.round(walkMinExact));
 
@@ -205,12 +260,11 @@
     var baseSignal;
     if (isLateNight || highCal || digestionAfterBed) {
       baseSignal = 'danger';
-    } else if (m.kcal <= RULES.lowKcalMax && untilBed >= RULES.greenMinUntilBed) {
+    } else if (kcal <= RULES.lowKcalMax && untilBed >= RULES.greenMinUntilBed) {
       baseSignal = 'safe';
     } else {
       baseSignal = 'caution';
     }
-    // 체크 3줄 중 하나라도 빨강/노랑이면 전체 신호도 같은 단계
     var signal = worst([baseSignal, digestLevel, exerciseLevel, sleepLevel]);
 
     var reasons = [];
@@ -222,9 +276,12 @@
     return {
       time: formatTime(nowMin),
       timeLabel: formatClockLabel(nowMin),
-      name: m.name,
-      kcal: m.kcal,
-      digest: m.digest,
+      kcal: kcal,
+      baseKcal: baseKcal,
+      hasOverride: hasOverride,
+      mult: mult,
+      digest: digest,
+      baseDigest: a.digest_hours,
       bedtime: s.bedtime,
       wake: s.wake,
       weight: s.weight,
@@ -251,7 +308,12 @@
       },
       reasons: reasons,
       signal: signal,
-      signalLabel: LEVEL_LABEL[signal]
+      signalLabel: LEVEL_LABEL[signal],
+      summary: a.summary,
+      items: a.items,
+      note: a.note,
+      confidence: a.confidence,
+      aiTotalKcal: a.total_kcal
     };
   }
 
@@ -262,7 +324,7 @@
         return r.time + '은 이미 목표 취침 ' + r.bedtime + '보다 ' + formatDuration(r.untilBed) + ' 늦었어요. 소화는 ' + r.completionLabel + '에 끝나요. 오늘은 참자!';
       }
       if (r.highCal) {
-        return r.kcal + ' kcal는 고칼로리 야식! 상쇄하려면 러닝 ' + r.runMin + '분이 필요해요.';
+        return formatKcal(r.kcal) + ' kcal는 고칼로리 야식! 상쇄하려면 러닝 ' + r.runMin + '분이 필요해요.';
       }
       if (r.digestionAfterBed) {
         return '소화가 ' + r.completionLabel + '에 끝나 목표 취침 ' + r.bedtime + '을 넘어요.';
@@ -273,26 +335,14 @@
       if (r.untilBed < RULES.greenMinUntilBed) {
         return '취침까지 ' + formatDuration(r.untilBed) + ' 남았어요. 조금만 먹거나 참아보세요.';
       }
-      return r.kcal + ' kcal는 가볍지 않아요. 소화는 ' + r.completionLabel + '에 끝나요.';
+      return formatKcal(r.kcal) + ' kcal는 가볍지 않아요. 소화는 ' + r.completionLabel + '에 끝나요.';
     }
-    return '취침 3시간 전이고 ' + r.kcal + ' kcal — 지금은 괜찮은 범위예요.';
+    return '취침 3시간 전이고 ' + formatKcal(r.kcal) + ' kcal — 지금은 괜찮은 범위예요.';
   }
 
   function formatKcal(n) {
     var v = Math.round(toNumber(n) || 0);
     return v.toLocaleString('ko-KR');
-  }
-
-  /**
-   * 인분/수량 배율 (0.5x / 1x / 1.5x / 2x).
-   * - 칼로리: ×mult
-   * - 소화 시간: ×(0.5 + 0.5×mult) — 양이 2배면 소화는 약 1.5배 (1x는 원값 그대로)
-   */
-  function scalePortion(kcal, digest, mult) {
-    var m = clampNum(mult, 0.25, 4, 1);
-    var k = Math.max(1, Math.round((toNumber(kcal) || 0) * m));
-    var d = Math.round((toNumber(digest) || 0) * (0.5 + 0.5 * m) * 10) / 10;
-    return { kcal: k, digest: d, mult: m };
   }
 
   function dateKey(now) {
@@ -307,19 +357,19 @@
 
   root.SnackBrakeCalc = {
     DEFAULTS: DEFAULTS,
-    MENUS: MENUS,
     RULES: RULES,
     RUN_KCAL_PER_KG_H: RUN_KCAL_PER_KG_H,
     WALK_KCAL_PER_KG_H: WALK_KCAL_PER_KG_H,
     LEVEL_LABEL: LEVEL_LABEL,
+    CONFIDENCE_LABEL: CONFIDENCE_LABEL,
     toNumber: toNumber,
+    clampNum: clampNum,
     parseTime: parseTime,
     formatTime: formatTime,
     formatClockLabel: formatClockLabel,
     formatDuration: formatDuration,
     sanitizeSettings: sanitizeSettings,
-    sanitizeMenu: sanitizeMenu,
-    menuById: menuById,
+    sanitizeAnalysis: sanitizeAnalysis,
     untilBedMinutes: untilBedMinutes,
     simulate: simulate,
     describeResult: describeResult,

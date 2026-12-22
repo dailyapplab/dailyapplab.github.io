@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>야식 브레이크 (SnackBrake) — 밤 11시, 라면 하나쯤? 그 전 3초</title>
-  <meta name="description" content="밤 11시 '라면 하나쯤 괜찮겠지?' 그 순간, 120종 야식 검색으로 칼로리·소화시간을 자동 입력하고 소화 완료 예상 시각·상쇄 러닝/걷기 시간·목표 취침 22:30 타격을 초록·노랑·빨강 경고등으로 판정하는 야식 브레이크. 입력한 내용은 기기 안에만 저장됩니다.">
+  <title>야식 브레이크 (SnackBrake) — 사진 한 장 야식 판정기</title>
+  <meta name="description" content="밤 11시, 뭐 먹을지 고민되면 사진 한 장만 올려 보세요. 비전 AI가 사진 속 음식과 양을 읽고 추정 칼로리·소화 완료 예상 시각·상쇄 러닝 시간·목표 취침 22:30 타격을 초록·노랑·빨강 경고등으로 판정합니다. 사진은 분석 직후 폐기되고 기록은 기기 안에만 저장됩니다.">
   <meta name="theme-color" content="#07090D">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="야식 브레이크">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="야식 브레이크 (SnackBrake) — 밤 11시 경고등">
-  <meta property="og:description" content="소화 완료 새벽 02:00 · 상쇄 러닝 54분 · 목표 취침 22:30 타격. 참으면 흑백 감열지 '참았다! 영수증'이 나옵니다.">
+  <meta property="og:title" content="야식 브레이크 — 사진 한 장 야식 판정기">
+  <meta property="og:description" content="사진 한 장 올리면 AI가 음식·양을 읽고 추정 칼로리 · 소화 완료 시각 · 상쇄 러닝 분 · 빨간 경고등을 바로 띄웁니다. 참으면 흑백 감열지 '참았다! 영수증'이 나와요.">
   <meta property="og:url" content="https://dailyapplab.github.io/snackbrake/">
 
   <link rel="manifest" href="./manifest.webmanifest">
@@ -37,8 +37,8 @@
         <rect x="15" y="30.6" width="10" height="2.6" rx="1.3" fill="#C8CEDC"/>
       </svg>
       <div class="brand-text">
-        <h1 class="brand-title">야식 브레이크</h1>
-        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>SNACKBRAKE · 밤 11시 경고등</div>
+        <h1 class="brand-title">야식 브레이크 <span class="brand-badge">VISION</span></h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>SNACKBRAKE VISION</div>
       </div>
     </div>
     <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false" title="위험 신호에서 경고음 재생">🔔 경고음 OFF</button>
@@ -75,83 +75,67 @@
           <div class="label">상쇄 운동 공식</div>
           <small>러닝 8.0 kcal/kg/h · 빠르게 걷기 4.0 kcal/kg/h (고정)</small>
         </div>
-        <b id="formulaPreview">500kcal = 러닝 54분</b>
+        <b id="formulaPreview">630kcal = 러닝 68분</b>
       </div>
       <button type="button" class="ghost" id="btnSettingsReset">기본값(22:30 / 06:00 / 70kg)으로 되돌리기</button>
     </div>
   </section>
 
-  <!-- 2. 야식 판정 -->
-  <section class="card sim-card" aria-label="야식 판정">
+  <!-- 2. 사진 한 장 -->
+  <section class="card photo-card" aria-label="사진 한 장 야식 판정" id="photoCard">
     <div class="card-head">
-      <span class="kicker">MIDNIGHT SNACK CHECK</span>
-      <h2>지금 뭐 먹을래?</h2>
+      <span class="kicker">PHOTO CHECK · 검색창 없음</span>
+      <h2>밤에 뭐 먹을래? <span class="h2-accent">사진 한 장만 올려</span></h2>
     </div>
 
-    <div class="field">
-      <span class="field-label">현재 시각</span>
+    <div class="upload-zone" id="dropZone">
+      <div class="upload-empty" id="photoEmpty">
+        <div class="upload-ico" aria-hidden="true">📸</div>
+        <p class="upload-title">사진 찍거나 갤러리에서 골라</p>
+        <p class="upload-sub">흰밥+계란 집밥 · 냉장고 반찬 · 라면/치킨 · <b>배달앱 장바구니 캡처</b>까지 뭐든 OK</p>
+        <div class="upload-actions">
+          <label class="cta-photo primary" for="fileCamera">📷 카메라로 찰칵</label>
+          <label class="cta-photo" for="fileGallery">🖼️ 갤러리에서 고르기</label>
+        </div>
+        <input id="fileCamera" type="file" accept="image/*" capture="environment" hidden>
+        <input id="fileGallery" type="file" accept="image/*" hidden>
+      </div>
+
+      <div class="upload-preview" id="photoPreviewWrap" hidden>
+        <div class="preview-frame">
+          <img id="previewImg" alt="올린 야식 사진 미리보기">
+          <div class="scan-overlay" id="scanOverlay" hidden aria-hidden="true">
+            <div class="scan-line"></div>
+            <div class="scan-label">🤖 AI가 사진 읽는 중… <small>보통 2~3초</small></div>
+          </div>
+        </div>
+        <p class="preview-meta" id="previewMeta">1024px 이하 JPEG로 압축했어요</p>
+        <div class="upload-actions">
+          <label class="cta-photo" for="fileCamera">📷 다시 찍기</label>
+          <label class="cta-photo" for="fileGallery">🖼️ 다시 고르기</label>
+        </div>
+        <button type="button" class="cta-primary" id="btnAnalyze">🔍 AI 판정하기</button>
+      </div>
+    </div>
+
+    <p class="form-error" id="photoError" role="alert" hidden></p>
+
+    <div class="field time-field-wrap">
+      <div class="time-head">
+        <span class="field-label">지금 시각 <small>(기본 현재 시각 · 바꾸면 바로 다시 계산)</small></span>
+      </div>
       <div class="time-row">
         <label class="time-field"><input id="inTime" type="time" value="23:00" aria-label="현재 시각"></label>
-      </div>
-      <div class="time-chips" id="timeChips" role="group" aria-label="빠른 시간 선택">
-        <button type="button" class="time-chip" data-time="now">지금</button>
-        <button type="button" class="time-chip" data-time="21:00">21:00</button>
-        <button type="button" class="time-chip" data-time="22:00">22:00</button>
-        <button type="button" class="time-chip" data-time="23:00">23:00</button>
-        <button type="button" class="time-chip" data-time="00:00">00:00</button>
-      </div>
-    </div>
-
-    <div class="field search-field" style="margin-top:15px">
-      <span class="field-label">야식 검색 — 이름만 치면 칼로리·소화시간이 자동 입력돼요 (인기 야식 120종)</span>
-      <div class="search-wrap">
-        <span class="search-ico" aria-hidden="true">🔎</span>
-        <input id="inSearch" type="search" maxlength="30" placeholder="예: 족발, 닭발, 불닭, 짜파게티, 탕후루, 맥주…" autocomplete="off" aria-label="야식 음식 검색" aria-controls="searchResults" aria-expanded="false" role="combobox">
-        <button type="button" class="search-clear" id="btnSearchClear" aria-label="검색어 지우기" hidden>✕</button>
-      </div>
-      <div class="search-results" id="searchResults" role="listbox" aria-label="검색 결과" hidden></div>
-    </div>
-
-    <div class="field" style="margin-top:14px">
-      <span class="field-label">빠른 선택 — 인기 야식 6종</span>
-      <div class="menu-chips" id="menuList" role="group" aria-label="야식 메뉴"></div>
-    </div>
-
-    <div class="sim-form">
-      <label class="field">
-        <span>메뉴명 <small>(직접 수정 가능)</small></span>
-        <input id="inName" type="text" maxlength="24" placeholder="예: 봉지라면 1개" value="봉지라면 1개" autocomplete="off">
-      </label>
-
-      <div class="field">
-        <span class="field-label" id="multLabel">인분 / 수량</span>
-        <div class="seg mult-seg" id="multSeg" role="group" aria-labelledby="multLabel">
-          <button type="button" data-mult="0.5">0.5x</button>
-          <button type="button" data-mult="1" class="active">1x</button>
-          <button type="button" data-mult="1.5">1.5x</button>
-          <button type="button" data-mult="2">2x</button>
+        <div class="time-chips" id="timeChips" role="group" aria-label="빠른 시간 선택">
+          <button type="button" class="time-chip active" data-time="now">지금</button>
+          <button type="button" class="time-chip" data-time="22:00">22:00</button>
+          <button type="button" class="time-chip" data-time="23:00">23:00</button>
+          <button type="button" class="time-chip" data-time="00:00">00:00</button>
         </div>
-        <p class="mult-note" id="multNote">1x 기준 · 봉지라면 1개 500kcal · 소화 3.0시간</p>
       </div>
-
-      <div class="field-row">
-        <label class="field">
-          <span>칼로리</span>
-          <div class="input-wrap"><input id="inKcal" type="number" inputmode="numeric" min="1" max="5000" step="10" value="500" aria-label="칼로리"><span class="unit">kcal</span></div>
-        </label>
-        <label class="field">
-          <span>소화 시간</span>
-          <div class="input-wrap"><input id="inDigest" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="3" aria-label="소화 시간"><span class="unit">시간</span></div>
-        </label>
-      </div>
-
-      <p class="estimate-badge" id="estimateBadge" hidden></p>
-
-      <p class="form-error" id="formError" role="alert" hidden></p>
-
-      <button type="button" class="cta-primary" id="btnCheck">시킬까? 판정하기</button>
-      <p class="hint">배달앱 켜기 전 3초, 오늘 밤 예상 청구서를 계산합니다</p>
     </div>
+
+    <p class="privacy-line">🔒 사진은 AI 판정 직후 서버에서 바로 폐기 · 저장 안 함<br><span id="dailyLimitNote">오늘 남은 판정: 확인 중…</span></p>
   </section>
 
   <!-- 3. 결과 -->
@@ -163,9 +147,37 @@
         <span class="lamp green"></span>
       </div>
       <div class="signal-text">
-        <span class="kicker">SIGNAL · 시킬까?</span>
+        <span class="kicker">SIGNAL · 이거 먹어도 돼?</span>
         <h2 class="signal-title" id="signalTitle">빨간불</h2>
         <p class="signal-desc" id="signalDesc"></p>
+      </div>
+    </div>
+
+    <div class="ai-read">
+      <div class="ai-read-head">
+        <span class="kicker">AI가 읽은 메뉴 · 대략 양</span>
+        <span class="confidence-badge" id="aiBadge">신뢰도 높음</span>
+      </div>
+      <p class="ai-summary" id="aiSummary">–</p>
+      <ul class="item-list" id="itemList" aria-label="인식한 음식 목록"></ul>
+      <p class="estimate-note" id="estimateNote">⚠️ AI 추정치 · <b>±15~25% 오차 가능</b> (사진 속 기름·소스·양에 따라 달라요)</p>
+    </div>
+
+    <div class="portion-box">
+      <span class="field-label" id="multLabel">인분 / 수량 조절</span>
+      <div class="seg mult-seg" id="multSeg" role="group" aria-labelledby="multLabel">
+        <button type="button" data-mult="0.5">0.5x</button>
+        <button type="button" data-mult="1" class="active">1x</button>
+        <button type="button" data-mult="1.5">1.5x</button>
+        <button type="button" data-mult="2">2x</button>
+      </div>
+      <p class="mult-note" id="multNote">1x 기준 · –</p>
+      <div class="kcal-edit">
+        <label class="field">
+          <span>추정 칼로리 직접 수정 <small>(다르면 고쳐도 돼요)</small></span>
+          <div class="input-wrap"><input id="inKcal" type="number" inputmode="numeric" min="1" max="8000" step="10" value="630" aria-label="추정 칼로리"><span class="unit">kcal</span></div>
+        </label>
+        <button type="button" class="ghost small" id="btnKcalReset" hidden>AI 추정값으로 되돌리기</button>
       </div>
     </div>
 
@@ -187,27 +199,27 @@
     <div class="bill">
       <div class="bill-head">
         <span class="kicker">오늘 밤 예상 청구서</span>
-        <span class="bill-product" id="billMenu">봉지라면 1개</span>
+        <span class="bill-product" id="billMenu">흰밥 1공기 · 계란후라이 2개</span>
       </div>
       <div class="bill-row">
-        <span>방어 칼로리</span>
-        <b id="billKcal">500 kcal</b>
+        <span>방어 칼로리 <small class="ai-tag">AI 추정</small></span>
+        <b id="billKcal">630 kcal</b>
       </div>
       <div class="bill-row">
         <span>소화 완료 예상</span>
-        <b id="billDigest">새벽 02:00 완료</b>
+        <b id="billDigest">–</b>
       </div>
       <div class="bill-row">
         <span>상쇄 러닝</span>
-        <b id="billRun">약 54분</b>
+        <b id="billRun">–</b>
       </div>
       <div class="bill-row">
         <span>빠르게 걷기</span>
-        <b id="billWalk">약 107분</b>
+        <b id="billWalk">–</b>
       </div>
       <div class="bill-row big" id="rowSleep">
         <span>수면 타격</span>
-        <b id="billSleep">목표 취침 22:30 이미 30분 초과 · 딥슬립 방해</b>
+        <b id="billSleep">–</b>
       </div>
       <p class="hint" id="billMeta" style="text-align:left;margin-top:10px">23:00 기준 · 체중 70kg · 러닝 8.0 kcal/kg/h · 걷기 4.0 kcal/kg/h</p>
 
@@ -220,7 +232,7 @@
   <section class="card record-card" aria-label="방어 기록">
     <div>
       <span class="kicker">MY SNACK BRAKE RECORD</span>
-      <p class="record-label">내가 참은 야식 (방어 칼로리)</p>
+      <p class="record-label">내가 참은 야식 (누적 방어 칼로리)</p>
       <div class="record-total" id="totalSaved">0 kcal</div>
       <p class="record-sub" id="recordSub">아직 0승 · 첫 야식을 참아보세요</p>
       <p class="record-eaten" id="recordEaten" hidden></p>
@@ -229,7 +241,7 @@
   </section>
 
   <footer>
-    <p class="privacy">🔒 입력한 내용은 기기 안에만 저장되며 어디에도 전송되지 않습니다.</p>
+    <p class="privacy">🔒 사진은 AI 판정 직후 서버에서 즉시 폐기되고, 내 기록은 이 기기 안에만 저장됩니다.</p>
     <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
   </footer>
 
@@ -241,7 +253,7 @@
   <div class="modal-card">
     <div class="modal-head">
       <div>
-        <span class="kicker">RECEIPT · 흑백 감열지</span>
+        <span class="kicker">RECEIPT · 흑백 감열지 1080×1440</span>
         <h3 class="modal-title" id="receiptModalTitle">참았다! 영수증</h3>
       </div>
       <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
@@ -259,7 +271,6 @@
 <div class="danger-vignette" id="dangerVignette" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./js/foods.js"></script>
 <script src="./js/calc.js"></script>
 <script src="./js/app.js"></script>
 </body>
