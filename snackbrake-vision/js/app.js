@@ -350,6 +350,12 @@
       showPhotoError('사진이 너무 커요. 30MB 이하 사진을 올려 주세요.');
       return;
     }
+    // 새 사진을 고르면 이전 사진의 판정 결과는 바로 숨긴다(옛 결과를 새 사진 결과로 오해하지 않게)
+    state.analysis = null;
+    state.lastResult = null;
+    state.mult = 1;
+    state.kcalOverride = null;
+    $('resultCard').hidden = true;
     $('photoEmpty').hidden = true;
     $('photoPreviewWrap').hidden = false;
     $('previewMeta').textContent = '사진 준비 중…';
