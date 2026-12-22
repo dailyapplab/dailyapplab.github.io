@@ -1,0 +1,18 @@
+{
+  "name": "할부 브레이크 (SplitBrake) — 결제 전 3초 경고등",
+  "short_name": "할부 브레이크",
+  "description": "월 48,167원이면 싼데? 결제 전 3초 만에 끝나는 달·공짜 근무 시간·남은 생활비를 계산해 초록/노랑/빨강 경고등으로 보여주는 할부 시뮬레이터. 100% 브라우저 저장, 서버 전송 없음.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090D",
+  "theme_color": "#07090D",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

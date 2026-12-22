@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>할부 브레이크 (SplitBrake) — 결제 전 3초, 월 4만 원의 진짜 청구서</title>
+  <meta name="description" content="월 48,167원이면 싼데? 결제 전 3초 만에 끝나는 달·공짜 근무 시간·남은 생활비를 계산해 초록/노랑/빨강 경고등으로 보여주는 할부 시뮬레이터. 입력한 숫자는 기기 안에만 저장됩니다.">
+  <meta name="theme-color" content="#07090D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="할부 브레이크">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="할부 브레이크 (SplitBrake) — 결제 전 3초 경고등">
+  <meta property="og:description" content="‘월 4만 원이면 싼데?’가 아니라 ‘2027년 6월까지 묶임’부터 봅니다.">
+  <meta property="og:url" content="https://dailyapplab.github.io/splitbrake/">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#11141C"/>
+        <rect x="13" y="5.5" width="14" height="29" rx="7" fill="#080A0E" stroke="#3A4252" stroke-width="1.2"/>
+        <circle cx="20" cy="13" r="4" fill="#FF3347"/>
+        <circle cx="20" cy="20" r="4" fill="#4A3A16"/>
+        <circle cx="20" cy="27" r="4" fill="#123B26"/>
+        <circle cx="18.6" cy="11.6" r="1.2" fill="#FFD0D5"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">할부 브레이크</h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>SPLITBRAKE · 3초 경고등</div>
+      </div>
+    </div>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false" title="위험 신호에서 경고음 재생">🔔 경고음 OFF</button>
+  </header>
+
+  <!-- 1. 기본 설정 -->
+  <section class="card settings-card" aria-label="기본 설정">
+    <button type="button" class="settings-summary" id="settingsToggle" aria-expanded="false" aria-controls="settingsPanel">
+      <span class="summary-text">
+        <span class="kicker">내 기준 · 기기에만 저장</span>
+        <p class="summary-line" id="settingsSummary">월 250만 · 고정 110만 · 할부 15만 · 시급 <span class="hl">14,451원</span></p>
+      </span>
+      <span class="chev" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
+    </button>
+    <div class="settings-panel" id="settingsPanel" hidden>
+      <div class="field-grid">
+        <label class="field">
+          <span>월 실수령액</span>
+          <div class="input-wrap"><input id="inSalary" type="number" inputmode="numeric" min="0" step="10000" value="2500000" aria-label="월 실수령액"><span class="unit">원</span></div>
+        </label>
+        <label class="field">
+          <span>월 고정지출 <small>(월세·통신·구독)</small></span>
+          <div class="input-wrap"><input id="inFixed" type="number" inputmode="numeric" min="0" step="10000" value="1100000" aria-label="월 고정지출"><span class="unit">원</span></div>
+        </label>
+        <label class="field">
+          <span>기존 할부 월 납입액</span>
+          <div class="input-wrap"><input id="inExisting" type="number" inputmode="numeric" min="0" step="10000" value="150000" aria-label="기존 할부 월 납입액"><span class="unit">원</span></div>
+        </label>
+        <label class="field">
+          <span>월 근무시간</span>
+          <div class="input-wrap"><input id="inHours" type="number" inputmode="numeric" min="1" max="744" step="1" value="173" aria-label="월 근무시간"><span class="unit">시간</span></div>
+        </label>
+      </div>
+      <div class="hourly-box">
+        <div>
+          <div class="label">내 실수령 시급</div>
+          <small>월 실수령액 ÷ 월 근무시간</small>
+        </div>
+        <b id="hourlyWage">14,451원</b>
+      </div>
+      <button type="button" class="ghost" id="btnSettingsReset">기본값(더미)으로 되돌리기</button>
+    </div>
+  </section>
+
+  <!-- 2. 구매 시뮬레이터 -->
+  <section class="card sim-card" aria-label="구매 시뮬레이터">
+    <div class="card-head">
+      <span class="kicker">PURCHASE SIMULATOR</span>
+      <h2>사고 싶은 것</h2>
+    </div>
+
+    <div class="presets" id="presetList" aria-label="오늘의 예시 프리셋">
+      <button type="button" class="preset" data-product="스니커즈" data-price="289000" data-months="6" data-interest="none">
+        <span class="p-name">👟 스니커즈 28.9만</span><span class="p-meta">6개월 무이자</span>
+      </button>
+      <button type="button" class="preset" data-product="아이패드" data-price="990000" data-months="12" data-interest="none">
+        <span class="p-name">📱 아이패드 99만</span><span class="p-meta">12개월 무이자</span>
+      </button>
+      <button type="button" class="preset" data-product="명품백" data-price="1800000" data-months="10" data-interest="none">
+        <span class="p-name">👜 명품백 180만</span><span class="p-meta">10개월 무이자</span>
+      </button>
+    </div>
+
+    <div class="sim-form">
+      <label class="field">
+        <span>상품명</span>
+        <input id="inProduct" type="text" maxlength="30" placeholder="예: 스니커즈" value="스니커즈" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>가격</span>
+        <div class="input-wrap"><input id="inPrice" type="number" inputmode="numeric" min="0" step="1000" value="289000" aria-label="가격"><span class="unit">원</span></div>
+      </label>
+
+      <div class="field">
+        <span id="termLabel" class="field-label">할부 개월</span>
+        <div class="seg" id="termSeg" role="group" aria-labelledby="termLabel">
+          <button type="button" data-months="0">일시불</button>
+          <button type="button" data-months="2">2</button>
+          <button type="button" data-months="3">3</button>
+          <button type="button" data-months="6" class="active">6</button>
+          <button type="button" data-months="10">10</button>
+          <button type="button" data-months="12">12</button>
+          <button type="button" data-months="custom">직접</button>
+        </div>
+        <input id="inCustomMonths" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="개월 수 직접 입력 (1~120)" aria-label="직접 입력 할부 개월" hidden>
+      </div>
+
+      <div class="field">
+        <span class="field-label">이자</span>
+        <div class="seg seg-2" id="interestSeg" role="group" aria-label="이자 여부">
+          <button type="button" data-interest="none" class="active">무이자</button>
+          <button type="button" data-interest="yes">유이자</button>
+        </div>
+        <div class="rate-row" id="rateRow" hidden>
+          <label for="inRate">연이율</label>
+          <input id="inRate" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="15" aria-label="연이율(%)">
+          <span>%</span>
+        </div>
+      </div>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
+      <button type="button" class="cta-primary" id="btnSimulate">결제 시뮬레이션</button>
+      <p class="hint">‘월 4만 원’ 뒤에 숨은 진짜 청구서를 3초 만에 계산합니다</p>
+    </div>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section class="card result-card" id="resultCard" data-signal="safe" hidden aria-live="polite">
+    <div class="signal" id="signalBox" data-signal="safe">
+      <div class="lamp-col" aria-hidden="true">
+        <span class="lamp red"></span>
+        <span class="lamp yellow"></span>
+        <span class="lamp green"></span>
+      </div>
+      <div class="signal-text">
+        <span class="kicker">SIGNAL</span>
+        <h2 class="signal-title" id="signalTitle">안전</h2>
+        <p class="signal-desc" id="signalDesc"></p>
+      </div>
+    </div>
+
+    <div class="checks">
+      <div class="check" id="checkBurden" data-level="safe">
+        <span class="dot"></span><span class="c-label">월 고정 부담률</span>
+        <span class="c-value">–</span><span class="c-rule">위험 65%↑</span>
+      </div>
+      <div class="check" id="checkHours" data-level="safe">
+        <span class="dot"></span><span class="c-label" id="checkHoursLabel">매달 공짜 근무</span>
+        <span class="c-value">–</span><span class="c-rule">위험 3시간↑</span>
+      </div>
+      <div class="check" id="checkTerm" data-level="safe">
+        <span class="dot"></span><span class="c-label">묶이는 기간</span>
+        <span class="c-value">–</span><span class="c-rule">위험 13개월↑</span>
+      </div>
+    </div>
+
+    <div class="bill">
+      <div class="bill-head">
+        <span class="kicker">진짜 청구서</span>
+        <span class="bill-product" id="billProduct">스니커즈</span>
+      </div>
+      <div class="bill-row">
+        <span>월 납입금</span>
+        <div style="text-align:right">
+          <b id="billMonthly" style="display:block">월 48,167원</b>
+          <small id="billMonthlySub" style="display:block;font-size:11.5px;font-weight:600;color:var(--muted-2);margin-top:2px"></small>
+        </div>
+      </div>
+      <div class="bill-row">
+        <span>끝나는 달</span>
+        <div style="text-align:right">
+          <b id="billEnd" style="display:block">2027년 6월까지 묶임</b>
+          <small id="billEndSub" style="display:block;font-size:11.5px;font-weight:600;color:var(--muted-2);margin-top:2px"></small>
+        </div>
+      </div>
+      <div class="bill-row">
+        <span>내 시급 환산</span>
+        <b id="billTotalHours">총 20.0시간 공짜 근무</b>
+      </div>
+      <div class="bill-row">
+        <span id="billMonthlyHoursLabel">매달</span>
+        <b id="billMonthlyHours">3.3시간 공짜 근무</b>
+      </div>
+      <div class="bill-row big">
+        <span>결제 후 남은 월 생활비</span>
+        <b id="billRemaining">1,201,833원</b>
+        <small id="billRemainingSub"></small>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-label">
+          <span>월급 대비 지출 비율</span>
+          <b id="barRatio">51.9%</b>
+        </div>
+        <div class="bar" id="shareBar" role="img" aria-label="월급 대비 지출 비율 막대">
+          <span class="seg-fixed" id="segFixed"></span>
+          <span class="seg-existing" id="segExisting"></span>
+          <span class="seg-added" id="segAdded"></span>
+          <span class="seg-remain" id="segRemain"></span>
+        </div>
+        <div class="legend">
+          <span><i class="lg-fixed"></i>고정지출 <b id="legendFixed">44.0%</b></span>
+          <span><i class="lg-existing"></i>기존 할부 <b id="legendExisting">6.0%</b></span>
+          <span><i class="lg-added"></i>새 할부 <b id="legendAdded">1.9%</b></span>
+          <span><i class="lg-remain"></i>남는 돈 <b id="legendRemain">48.1%</b></span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="cta-brake" id="btnBrake">🙅 참았다! 영수증 발급</button>
+  </section>
+
+  <!-- 4. 방어 기록 -->
+  <section class="card record-card" aria-label="방어 기록">
+    <div>
+      <span class="kicker">MY BRAKE RECORD</span>
+      <p class="record-label">내가 참은 총액 (방어 금액)</p>
+      <div class="record-total" id="totalSaved">0원</div>
+      <p class="record-sub" id="recordSub">아직 0승 · 첫 결제를 참아보세요</p>
+    </div>
+    <button type="button" class="ghost" id="btnResetRecord">초기화</button>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 입력한 숫자는 기기 안에만 저장되며 어디에도 전송되지 않습니다.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 영수증 모달 -->
+<div class="modal" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">RECEIPT · 흑백 감열지</span>
+        <h3 class="modal-title" id="receiptModalTitle">참았다! 영수증</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="receiptCanvas" width="1080" height="1440" aria-label="참았다 영수증 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">이미지 저장 (PNG)</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="danger-vignette" id="dangerVignette" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/calc.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
