@@ -3,6 +3,7 @@
   'use strict';
 
   var C = window.SnackBrakeCalc;
+  var F = window.SnackBrakeFoods;
   var $ = function (id) { return document.getElementById(id); };
 
   var LS = {
@@ -17,6 +18,10 @@
     record: { totalKcal: 0, totalRunMin: 0, wins: 0, today: '', todayWins: 0, eatenCount: 0, eatenKcal: 0 },
     soundOn: false,
     menuId: 'ramen',
+    mult: 1,
+    base: { kcal: 500, digest: 3.0 },
+    estimated: false,
+    estimateInfo: null,
     lastResult: null,
     audioCtx: null,
     resetArmed: false
@@ -129,11 +134,17 @@
           '<span class="m-meta">' + m.kcal + 'kcal · ' + m.digest.toFixed(1) + '시간</span></span>';
         b.addEventListener('click', function () {
           state.menuId = m.id;
+          state.base = { kcal: m.kcal, digest: m.digest };
+          state.mult = 1;
+          state.estimated = false;
+          state.estimateInfo = null;
           $('inName').value = m.name;
-          $('inKcal').value = m.kcal;
-          $('inDigest').value = m.digest;
+          applyScaledValues();
           renderMenuSelection();
+          renderMult();
+          renderEstimateBadge();
           renderSettingsDerived();
+          clearSearchUI();
           runSimulation();
           saveMenu();
         });
@@ -157,11 +168,172 @@
     state.menuId = m.id;
     if (!keepCustom) {
       $('inName').value = m.name;
-      $('inKcal').value = m.kcal;
-      $('inDigest').value = m.digest;
+      state.base = { kcal: m.kcal, digest: m.digest };
+      state.mult = 1;
+      state.estimated = false;
+      state.estimateInfo = null;
+      applyScaledValues();
     }
     renderMenuSelection();
+    renderMult();
+    renderEstimateBadge();
     renderSettingsDerived();
+  }
+
+  // ---------- 인분/수량 배율 ----------
+  function applyScaledValues() {
+    var scaled = C.scalePortion(state.base.kcal, state.base.digest, state.mult);
+    $('inKcal').value = scaled.kcal;
+    $('inDigest').value = scaled.digest;
+  }
+
+  function renderMult() {
+    var btns = $('multSeg').querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var active = Number(btns[i].getAttribute('data-mult')) === state.mult;
+      btns[i].classList.toggle('active', active);
+      btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    var baseName = ($('inName').value || '야식').trim() || '야식';
+    var scaled = C.scalePortion(state.base.kcal, state.base.digest, state.mult);
+    var factor = (0.5 + 0.5 * state.mult).toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+    $('multNote').textContent = state.mult === 1
+      ? '1x 기준 · ' + baseName + ' ' + C.formatKcal(state.base.kcal) + 'kcal · 소화 ' + state.base.digest.toFixed(1) + '시간'
+      : state.mult + 'x 적용 · 칼로리 ×' + state.mult + ' · 소화 시간 ×' + factor + ' → ' + C.formatKcal(scaled.kcal) + 'kcal · ' + scaled.digest.toFixed(1) + '시간';
+  }
+
+  function applyMultiplier(m, opts) {
+    opts = opts || {};
+    state.mult = m;
+    applyScaledValues();
+    renderMult();
+    renderSettingsDerived();
+    if (!opts.noRun && state.lastResult && !$('resultCard').hidden) {
+      runSimulation({ silent: true, noScroll: true });
+    }
+  }
+
+  // ---------- 추정치 배지 ----------
+  function renderEstimateBadge() {
+    var el = $('estimateBadge');
+    if (!state.estimated) { el.hidden = true; el.textContent = ''; return; }
+    var info = state.estimateInfo || {};
+    var basis = info.matched ? ('\'' + info.matched + '\' 키워드 → ' + info.cat + ' 기준') : ((info.cat || '기타 야식') + ' 기준');
+    el.textContent = '🔎 검색 DB에 없는 메뉴라 키워드로 추정했어요 — 추정치 · 수정 가능 (' + basis + ')';
+    el.hidden = false;
+  }
+
+  // ---------- 음식 선택 (검색 결과 / 추정치) ----------
+  function selectFood(food, opts) {
+    opts = opts || {};
+    state.base = { kcal: food.kcal, digest: food.digest };
+    state.mult = 1;
+    state.estimated = !!food.estimated;
+    state.estimateInfo = food.estimated ? { matched: food.matched || '', cat: food.cat || '기타 야식' } : null;
+    var chipId = null;
+    for (var i = 0; i < C.MENUS.length; i++) {
+      if (C.MENUS[i].name === food.name) chipId = C.MENUS[i].id;
+    }
+    state.menuId = chipId || 'custom';
+    $('inName').value = food.name;
+    applyScaledValues();
+    renderMenuSelection();
+    renderMult();
+    renderEstimateBadge();
+    renderSettingsDerived();
+    clearSearchUI();
+    saveMenu();
+    if (!opts.noRun) runSimulation({ noScroll: false });
+  }
+
+  // ---------- 검색 + 자동완성 ----------
+  function clearSearchUI() {
+    $('inSearch').value = '';
+    $('searchResults').hidden = true;
+    $('searchResults').innerHTML = '';
+    $('inSearch').setAttribute('aria-expanded', 'false');
+    $('btnSearchClear').hidden = true;
+  }
+
+  function renderSearchResults(q) {
+    var box = $('searchResults');
+    box.innerHTML = '';
+    var query = (q || '').trim();
+    if (!query) {
+      box.hidden = true;
+      $('inSearch').setAttribute('aria-expanded', 'false');
+      return;
+    }
+    var matches = F.search(query, 8);
+    var ex = F.exact(query);
+
+    function addItem(food, isEst) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'search-item' + (isEst ? ' estimate' : '');
+      b.setAttribute('role', 'option');
+      b.setAttribute('data-name', food.name);
+      if (isEst) {
+        var basis = food.matched ? ('키워드 \'' + food.matched + '\' · ' + food.cat) : (food.cat || '기타 야식');
+        b.innerHTML = '<span class="s-name"><b>‘' + esc(query) + '’ 추정치로 채우기</b>' +
+          '<small>추정치 · 수정 가능 · ' + esc(basis) + '</small></span>' +
+          '<span class="s-meta">약 ' + C.formatKcal(food.kcal) + 'kcal<small>소화 ' + food.digest.toFixed(1) + '시간</small></span>';
+      } else {
+        b.innerHTML = '<span class="s-name"><b>' + esc(food.name) + '</b><small>' + esc(food.cat) + '</small></span>' +
+          '<span class="s-meta">' + C.formatKcal(food.kcal) + 'kcal<small>소화 ' + food.digest.toFixed(1) + '시간</small></span>';
+      }
+      b.addEventListener('click', function () { selectFood(food); });
+      box.appendChild(b);
+    }
+
+    for (var i = 0; i < matches.length; i++) addItem(matches[i], false);
+
+    // 이름에 검색어가 들어간 DB 메뉴가 있을 때는 추정 행을 띄우지 않는다.
+    var nameHit = false;
+    var nq = F.norm(query);
+    for (var j = 0; j < matches.length; j++) {
+      if (F.norm(matches[j].name).indexOf(nq) !== -1) nameHit = true;
+    }
+
+    if (!ex && !nameHit) {
+      var est = F.estimate(query);
+      if (!matches.length) {
+        var note = document.createElement('p');
+        note.className = 'search-empty';
+        note.textContent = '검색 결과가 없어요. 아래 추정치로 채우거나 직접 입력해 보세요.';
+        box.appendChild(note);
+      }
+      addItem(est, true);
+    }
+
+    box.hidden = false;
+    $('inSearch').setAttribute('aria-expanded', 'true');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function onSearchInput() {
+    var q = $('inSearch').value;
+    $('btnSearchClear').hidden = !q;
+    renderSearchResults(q);
+  }
+
+  function onSearchKeydown(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var first = $('searchResults').querySelector('.search-item');
+      if (!first) {
+        renderSearchResults($('inSearch').value);
+        first = $('searchResults').querySelector('.search-item');
+      }
+      if (first) first.click();
+    } else if (e.key === 'Escape') {
+      clearSearchUI();
+    }
   }
 
   function saveMenu() {
@@ -169,7 +341,12 @@
       menuId: state.menuId,
       name: $('inName').value,
       kcal: $('inKcal').value,
-      digest: $('inDigest').value
+      digest: $('inDigest').value,
+      mult: state.mult,
+      baseKcal: state.base.kcal,
+      baseDigest: state.base.digest,
+      estimated: state.estimated,
+      estimateInfo: state.estimateInfo
     });
   }
 
@@ -182,7 +359,18 @@
     if (saved.kcal !== undefined && saved.kcal !== '') $('inKcal').value = saved.kcal;
     if (saved.digest !== undefined && saved.digest !== '') $('inDigest').value = saved.digest;
     state.menuId = validId ? saved.menuId : 'custom';
+    var bk = C.toNumber(saved.baseKcal);
+    var bd = C.toNumber(saved.baseDigest);
+    var ck = C.toNumber($('inKcal').value);
+    var cd = C.toNumber($('inDigest').value);
+    state.base = { kcal: isFinite(bk) && bk > 0 ? bk : (isFinite(ck) && ck > 0 ? ck : 500), digest: isFinite(bd) && bd > 0 ? bd : (isFinite(cd) && cd > 0 ? cd : 3.0) };
+    state.mult = (saved.mult === 0.5 || saved.mult === 1 || saved.mult === 1.5 || saved.mult === 2) ? saved.mult : 1;
+    state.estimated = !!saved.estimated;
+    state.estimateInfo = state.estimated && saved.estimateInfo && typeof saved.estimateInfo === 'object' ? saved.estimateInfo : null;
+    applyScaledValues();
     renderMenuSelection();
+    renderMult();
+    renderEstimateBadge();
     renderSettingsDerived();
   }
 
@@ -791,11 +979,22 @@
       if (state.lastResult && !$('resultCard').hidden) runSimulation({ silent: true, noScroll: true });
     });
 
-    // 폼 직접 수정 → 칩 선택 해제(커스텀)
+    // 폼 직접 수정 → 칩 선택 해제(커스텀) · 배율 1x · 추정 배지 해제
     ['inName', 'inKcal', 'inDigest'].forEach(function (id) {
       $(id).addEventListener('input', function () {
         state.menuId = 'custom';
+        var ck = C.toNumber($('inKcal').value);
+        var cd = C.toNumber($('inDigest').value);
+        state.base = {
+          kcal: isFinite(ck) && ck > 0 ? ck : state.base.kcal,
+          digest: isFinite(cd) && cd > 0 ? cd : state.base.digest
+        };
+        state.mult = 1;
+        state.estimated = false;
+        state.estimateInfo = null;
         renderMenuSelection();
+        renderMult();
+        renderEstimateBadge();
         renderSettingsDerived();
       });
       $(id).addEventListener('keydown', function (e) {
@@ -805,6 +1004,28 @@
         }
       });
     });
+
+    // 검색 + 자동완성
+    $('inSearch').addEventListener('input', onSearchInput);
+    $('inSearch').addEventListener('keydown', onSearchKeydown);
+    $('inSearch').addEventListener('focus', function () {
+      if ($('inSearch').value.trim()) renderSearchResults($('inSearch').value);
+    });
+    $('btnSearchClear').addEventListener('click', function () {
+      clearSearchUI();
+      try { $('inSearch').focus(); } catch (e) { /* noop */ }
+    });
+
+    // 인분/수량 배율 버튼
+    var mbtns = $('multSeg').querySelectorAll('button');
+    for (var mi = 0; mi < mbtns.length; mi++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          applyMultiplier(Number(btn.getAttribute('data-mult')) || 1);
+          saveMenu();
+        });
+      })(mbtns[mi]);
+    }
 
     $('btnCheck').addEventListener('click', function () { runSimulation(); });
     $('btnBrake').addEventListener('click', onBrakeClick);
@@ -865,7 +1086,7 @@
   window.SnackBrakeApp = {
     runSimulation: runSimulation,
     getLastResult: function () { return state.lastResult; },
-    getState: function () { return { settings: state.settings, record: state.record, soundOn: state.soundOn, menuId: state.menuId }; },
+    getState: function () { return { settings: state.settings, record: state.record, soundOn: state.soundOn, menuId: state.menuId, mult: state.mult, base: state.base, estimated: state.estimated, estimateInfo: state.estimateInfo }; },
     drawReceipt: drawReceipt,
     openReceipt: openReceipt
   };

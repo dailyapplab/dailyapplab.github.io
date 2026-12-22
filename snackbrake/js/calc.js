@@ -283,6 +283,18 @@
     return v.toLocaleString('ko-KR');
   }
 
+  /**
+   * 인분/수량 배율 (0.5x / 1x / 1.5x / 2x).
+   * - 칼로리: ×mult
+   * - 소화 시간: ×(0.5 + 0.5×mult) — 양이 2배면 소화는 약 1.5배 (1x는 원값 그대로)
+   */
+  function scalePortion(kcal, digest, mult) {
+    var m = clampNum(mult, 0.25, 4, 1);
+    var k = Math.max(1, Math.round((toNumber(kcal) || 0) * m));
+    var d = Math.round((toNumber(digest) || 0) * (0.5 + 0.5 * m) * 10) / 10;
+    return { kcal: k, digest: d, mult: m };
+  }
+
   function dateKey(now) {
     var d = now instanceof Date ? now : new Date(now);
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -312,6 +324,7 @@
     simulate: simulate,
     describeResult: describeResult,
     formatKcal: formatKcal,
+    scalePortion: scalePortion,
     dateKey: dateKey,
     nowTimeString: nowTimeString
   };

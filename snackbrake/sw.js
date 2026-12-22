@@ -1,9 +1,10 @@
 // 야식 브레이크 (SnackBrake) — 서비스 워커 (앱 셸 오프라인 캐시)
-const CACHE = 'snackbrake-shell-v1';
+const CACHE = 'snackbrake-shell-v2';
 const ASSETS = [
   './',
   './index.html',
   './css/app.css',
+  './js/foods.js',
   './js/calc.js',
   './js/app.js',
   './manifest.webmanifest',
