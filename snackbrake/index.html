@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>야식 브레이크 (SnackBrake) — 밤 11시, 라면 하나쯤? 그 전 3초</title>
+  <meta name="description" content="밤 11시 '라면 하나쯤 괜찮겠지?' 그 순간, 소화 완료 예상 시각·상쇄 러닝/걷기 시간·목표 취침 22:30 타격을 초록·노랑·빨강 경고등으로 판정하는 야식 브레이크. 입력한 내용은 기기 안에만 저장됩니다.">
+  <meta name="theme-color" content="#07090D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="야식 브레이크">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="야식 브레이크 (SnackBrake) — 밤 11시 경고등">
+  <meta property="og:description" content="소화 완료 새벽 02:00 · 상쇄 러닝 54분 · 목표 취침 22:30 타격. 참으면 흑백 감열지 '참았다! 영수증'이 나옵니다.">
+  <meta property="og:url" content="https://dailyapplab.github.io/snackbrake/">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#11141C"/>
+        <path d="M28.4 6.2a7.4 7.4 0 1 0 5.4 11.1 6.2 6.2 0 0 1-5.4-11.1z" fill="#FFD23F"/>
+        <path d="M14 12.6c0 2-1.8 2-1.8 4M20 11.8c0 2-1.8 2-1.8 4M26 12.6c0 2-1.8 2-1.8 4" stroke="#FF3347" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M6.5 22.5h27c0 5.5-4.6 9.4-10.2 9.4h-6.6C11.1 31.9 6.5 28 6.5 22.5z" fill="#F3F6FA"/>
+        <rect x="5.6" y="20.4" width="28.8" height="3.4" rx="1.7" fill="#FFD23F"/>
+        <rect x="15" y="30.6" width="10" height="2.6" rx="1.3" fill="#C8CEDC"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">야식 브레이크</h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>SNACKBRAKE · 밤 11시 경고등</div>
+      </div>
+    </div>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false" title="위험 신호에서 경고음 재생">🔔 경고음 OFF</button>
+  </header>
+
+  <!-- 1. 기본 설정 -->
+  <section class="card settings-card" aria-label="기본 설정">
+    <button type="button" class="settings-summary" id="settingsToggle" aria-expanded="false" aria-controls="settingsPanel">
+      <span class="summary-text">
+        <span class="kicker">내 기준 · 기기에만 저장</span>
+        <p class="summary-line" id="settingsSummary">취침 22:30 · 기상 06:00 · 체중 70kg · 러닝 <span class="hl">8.0 kcal/kg/h</span></p>
+      </span>
+      <span class="chev" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
+    </button>
+    <div class="settings-panel" id="settingsPanel" hidden>
+      <div class="field-grid">
+        <label class="field">
+          <span>평소 취침 목표</span>
+          <input id="inBedtime" type="time" value="22:30" aria-label="평소 취침 목표 시각">
+        </label>
+        <label class="field">
+          <span>평소 기상 목표</span>
+          <input id="inWake" type="time" value="06:00" aria-label="평소 기상 목표 시각">
+        </label>
+        <label class="field">
+          <span>내 체중 <small>(러닝/걷기 계산용)</small></span>
+          <div class="input-wrap"><input id="inWeight" type="number" inputmode="numeric" min="30" max="250" step="1" value="70" aria-label="내 체중"><span class="unit">kg</span></div>
+        </label>
+      </div>
+      <div class="formula-box">
+        <div>
+          <div class="label">상쇄 운동 공식</div>
+          <small>러닝 8.0 kcal/kg/h · 빠르게 걷기 4.0 kcal/kg/h (고정)</small>
+        </div>
+        <b id="formulaPreview">500kcal = 러닝 54분</b>
+      </div>
+      <button type="button" class="ghost" id="btnSettingsReset">기본값(22:30 / 06:00 / 70kg)으로 되돌리기</button>
+    </div>
+  </section>
+
+  <!-- 2. 야식 판정 -->
+  <section class="card sim-card" aria-label="야식 판정">
+    <div class="card-head">
+      <span class="kicker">MIDNIGHT SNACK CHECK</span>
+      <h2>지금 뭐 먹을래?</h2>
+    </div>
+
+    <div class="field">
+      <span class="field-label">현재 시각</span>
+      <div class="time-row">
+        <label class="time-field"><input id="inTime" type="time" value="23:00" aria-label="현재 시각"></label>
+      </div>
+      <div class="time-chips" id="timeChips" role="group" aria-label="빠른 시간 선택">
+        <button type="button" class="time-chip" data-time="now">지금</button>
+        <button type="button" class="time-chip" data-time="21:00">21:00</button>
+        <button type="button" class="time-chip" data-time="22:00">22:00</button>
+        <button type="button" class="time-chip" data-time="23:00">23:00</button>
+        <button type="button" class="time-chip" data-time="00:00">00:00</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:15px">
+      <span class="field-label">야식 메뉴 — 원터치로 고르면 칼로리·소화시간이 자동 입력돼요</span>
+      <div class="menu-chips" id="menuList" role="group" aria-label="야식 메뉴"></div>
+    </div>
+
+    <div class="sim-form">
+      <label class="field">
+        <span>메뉴명 <small>(직접 수정 가능)</small></span>
+        <input id="inName" type="text" maxlength="24" placeholder="예: 봉지라면 1개" value="봉지라면 1개" autocomplete="off">
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>칼로리</span>
+          <div class="input-wrap"><input id="inKcal" type="number" inputmode="numeric" min="1" max="5000" step="10" value="500" aria-label="칼로리"><span class="unit">kcal</span></div>
+        </label>
+        <label class="field">
+          <span>소화 시간</span>
+          <div class="input-wrap"><input id="inDigest" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" value="3" aria-label="소화 시간"><span class="unit">시간</span></div>
+        </label>
+      </div>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
+      <button type="button" class="cta-primary" id="btnCheck">시킬까? 판정하기</button>
+      <p class="hint">배달앱 켜기 전 3초, 오늘 밤 예상 청구서를 계산합니다</p>
+    </div>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section class="card result-card" id="resultCard" data-signal="safe" hidden aria-live="polite">
+    <div class="signal" id="signalBox" data-signal="safe">
+      <div class="lamp-col" aria-hidden="true">
+        <span class="lamp red"></span>
+        <span class="lamp yellow"></span>
+        <span class="lamp green"></span>
+      </div>
+      <div class="signal-text">
+        <span class="kicker">SIGNAL · 시킬까?</span>
+        <h2 class="signal-title" id="signalTitle">빨간불</h2>
+        <p class="signal-desc" id="signalDesc"></p>
+      </div>
+    </div>
+
+    <div class="checks">
+      <div class="check" id="checkDigest" data-level="safe">
+        <span class="dot"></span><span class="c-label">소화 완료 예상</span>
+        <span class="c-value">–</span><span class="c-rule">취침 22:30</span>
+      </div>
+      <div class="check" id="checkExercise" data-level="safe">
+        <span class="dot"></span><span class="c-label">상쇄 운동 시간</span>
+        <span class="c-value">–</span><span class="c-rule">걷기 107분</span>
+      </div>
+      <div class="check" id="checkSleep" data-level="safe">
+        <span class="dot"></span><span class="c-label">수면 타격</span>
+        <span class="c-value">–</span><span class="c-rule">목표 22:30</span>
+      </div>
+    </div>
+
+    <div class="bill">
+      <div class="bill-head">
+        <span class="kicker">오늘 밤 예상 청구서</span>
+        <span class="bill-product" id="billMenu">봉지라면 1개</span>
+      </div>
+      <div class="bill-row">
+        <span>방어 칼로리</span>
+        <b id="billKcal">500 kcal</b>
+      </div>
+      <div class="bill-row">
+        <span>소화 완료 예상</span>
+        <b id="billDigest">새벽 02:00 완료</b>
+      </div>
+      <div class="bill-row">
+        <span>상쇄 러닝</span>
+        <b id="billRun">약 54분</b>
+      </div>
+      <div class="bill-row">
+        <span>빠르게 걷기</span>
+        <b id="billWalk">약 107분</b>
+      </div>
+      <div class="bill-row big" id="rowSleep">
+        <span>수면 타격</span>
+        <b id="billSleep">목표 취침 22:30 이미 30분 초과 · 딥슬립 방해</b>
+      </div>
+      <p class="hint" id="billMeta" style="text-align:left;margin-top:10px">23:00 기준 · 체중 70kg · 러닝 8.0 kcal/kg/h · 걷기 4.0 kcal/kg/h</p>
+
+      <button type="button" class="cta-brake" id="btnBrake">🙅 참았다! 영수증 발급</button>
+      <button type="button" class="cta-eaten" id="btnEaten">😮‍💨 그래도 먹었다 기록</button>
+    </div>
+  </section>
+
+  <!-- 4. 방어 기록 -->
+  <section class="card record-card" aria-label="방어 기록">
+    <div>
+      <span class="kicker">MY SNACK BRAKE RECORD</span>
+      <p class="record-label">내가 참은 야식 (방어 칼로리)</p>
+      <div class="record-total" id="totalSaved">0 kcal</div>
+      <p class="record-sub" id="recordSub">아직 0승 · 첫 야식을 참아보세요</p>
+      <p class="record-eaten" id="recordEaten" hidden></p>
+    </div>
+    <button type="button" class="ghost" id="btnResetRecord">초기화</button>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 입력한 내용은 기기 안에만 저장되며 어디에도 전송되지 않습니다.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 영수증 모달 -->
+<div class="modal" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">RECEIPT · 흑백 감열지</span>
+        <h3 class="modal-title" id="receiptModalTitle">참았다! 영수증</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="receiptCanvas" width="1080" height="1440" aria-label="참았다 영수증 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">이미지 저장 (PNG)</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="danger-vignette" id="dangerVignette" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/calc.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
