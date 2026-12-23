@@ -1,0 +1,18 @@
+{
+  "name": "내일 얼굴 계산기 (SleepFace) — 잘 자기",
+  "short_name": "내일 얼굴 계산기",
+  "description": "취침 시각 슬라이더를 22:30에서 새벽으로 밀면 다크서클·부기·누런기 필터와 내일 아침 컨디션 점수, 아메리카노 잔 수, 야식 땡김 %, 수면 빚 영수증이 실시간으로 나와요. 카메라·사진은 기기 안에서만 처리하고 서버로 보내지 않아요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
