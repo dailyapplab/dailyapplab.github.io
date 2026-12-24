@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>거북목 블랙박스 (TurtleCam) — 지금 폰 보는 고개 각도, 목이 22kg 아령 드는 중</title>
+  <meta name="description" content="카메라(전면)나 옆모습 사진으로 귀–어깨 각도를 재서 지금 목 하중(kg)과 목 나이를 알려주고, 〈오늘의 척추 청구서〉 영수증 PNG로 저장해요. 카메라 없이 샘플 자세 3단계로도 바로 체험 — 100% 기기 안에서 처리하고 사진·영상은 서버로 보내지 않아요.">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="거북목 블랙박스">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="거북목 블랙박스 — 지금 폰 보는 고개 각도, 목이 22kg 아령 드는 중">
+  <meta property="og:description" content="귀–어깨 각도로 목 하중과 목 나이를 계산하고 오늘의 척추 청구서를 뽑아 드려요. 100% 기기 안에서 계산해요.">
+  <meta property="og:url" content="https://dailyapplab.github.io/turtlecam/">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app" data-band="danger">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#101726"/>
+        <ellipse cx="18" cy="29" rx="11" ry="8.5" fill="#78CD48" stroke="#38782C" stroke-width="1.6"/>
+        <circle cx="15" cy="27" r="2.2" fill="none" stroke="#38782C" stroke-width="1.4"/>
+        <circle cx="21" cy="31" r="2.2" fill="none" stroke="#38782C" stroke-width="1.4"/>
+        <path d="M21.5 26.5 27 19.5" stroke="#A8E86E" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="29.5" cy="16" r="5.2" fill="#A8E86E" stroke="#38782C" stroke-width="1.5"/>
+        <circle cx="31.4" cy="14.6" r="1.3" fill="#070b14"/>
+        <path d="M21.5 26.5 29.5 16" stroke="#FF6B6B" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="21.5" cy="26.5" r="2" fill="#f4f6fa"/>
+        <path d="M21.5 23.5V8.5" stroke="#ffffff" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="2.4 2.4"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">거북목 블랙박스 <span class="brand-badge">TURTLECAM</span></h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>TURTLECAM · 잘 움직이기</div>
+      </div>
+    </div>
+    <span class="local-chip" title="카메라·사진은 서버로 보내지 않아요">🔒 기기 안</span>
+  </header>
+
+  <!-- 1. 목 각도 스테이지 -->
+  <section class="card stage-card" aria-label="고개 각도 스테이지">
+    <div class="card-head">
+      <span class="kicker">NECK CHECK · 100% 기기 안에서</span>
+      <h2>지금 폰 보는 고개 각도, <span class="h2-accent" id="hookAccent">목이 22kg 아령</span> 드는 중</h2>
+    </div>
+
+    <div class="stage" id="neckStage">
+      <canvas id="neckCanvas" width="720" height="900" aria-label="귀와 어깨 사이 고개 각도를 빨간 선과 초록 선으로 보여 주는 화면"></canvas>
+      <video id="camVideo" playsinline muted autoplay hidden></video>
+      <div class="stage-top">
+        <span class="source-badge" id="sourceBadge">🐢 샘플 자세</span>
+        <span class="band-badge" id="bandBadge">🔴 위험</span>
+      </div>
+      <div class="stage-bottom">
+        <div class="score-float">
+          <span class="score-float-label">목 하중</span>
+          <span class="score-float-num"><b id="stageLoad">22</b><small>kg</small></span>
+        </div>
+        <span class="neck-mini" id="neckMini">목 나이 44세 · 45°</span>
+      </div>
+      <div class="cam-loading" id="camLoading" hidden>카메라 켜는 중…</div>
+    </div>
+
+    <div class="source-actions">
+      <button type="button" class="cta-photo primary" id="btnCamera">📷 실시간 카메라</button>
+      <label class="cta-photo" for="fileGallery">🖼️ 옆모습 사진</label>
+      <button type="button" class="cta-photo" id="btnPin">🎯 귀·어깨 직접 찍기</button>
+      <button type="button" class="cta-photo" id="btnSample" hidden>🙂 샘플로 보기</button>
+      <input id="fileGallery" type="file" accept="image/*" hidden>
+    </div>
+    <p class="source-note" id="sourceNote">카메라가 없어도 괜찮아요 — 샘플 자세 3단계로 바로 체험할 수 있어요. 사진·영상은 어디에도 업로드되지 않고 브라우저 안에서만 처리돼요.</p>
+    <p class="form-error" id="camError" role="alert" hidden></p>
+  </section>
+
+  <!-- 2. 프리셋 · 각도 슬라이더 -->
+  <section class="card slider-card" aria-label="고개 각도 슬라이더와 샘플 프리셋">
+    <div class="slider-head">
+      <div>
+        <span class="kicker">ANGLE SLIDER · 고개 각도</span>
+        <div class="angle-display"><span id="angleBig">45°</span><small>고개 각도</small></div>
+      </div>
+      <span class="preset-status" id="presetStatus">샘플 자세</span>
+    </div>
+
+    <input type="range" id="angleSlider" class="bed-slider" min="0" max="60" step="1" value="45"
+           aria-label="고개 각도 슬라이더 (0도에서 60도)" aria-valuetext="45도">
+
+    <div class="slider-scale" aria-hidden="true">
+      <span>0°</span><span>15°</span><span>30°</span><span>45°</span><span>60°</span>
+    </div>
+    <div class="slider-meta">
+      <span id="sliderLoad">목 하중 22kg</span>
+      <span id="sliderAge">목 나이 44세</span>
+    </div>
+
+    <div class="preset-chips" id="presetChips" role="group" aria-label="샘플 자세 프리셋 3가지"></div>
+  </section>
+
+  <!-- 3. 오늘의 목 상태 -->
+  <section class="card result-card" aria-label="오늘의 목 상태 결과" aria-live="polite">
+    <div class="cond-row">
+      <div class="cond-score-wrap">
+        <span class="kicker">TODAY'S NECK · 오늘의 목 상태</span>
+        <div class="cond-score"><b id="condLoad">22</b><span>kg</span></div>
+        <p class="cond-title" id="condTitle">목이 22kg 아령 드는 중</p>
+      </div>
+      <div class="band-big-wrap">
+        <span class="band-big" id="bandBig">🔴 위험</span>
+        <span class="band-age" id="bandAge">목 나이 44세</span>
+      </div>
+    </div>
+
+    <div class="metric-grid metric-grid-3">
+      <div class="metric">
+        <span class="m-ico" aria-hidden="true">📐</span>
+        <span class="m-label">고개 각도</span>
+        <b class="m-value" id="metricAngle">45°</b>
+        <small>0°가 일직선</small>
+      </div>
+      <div class="metric">
+        <span class="m-ico" aria-hidden="true">🏋️</span>
+        <span class="m-label">목 하중</span>
+        <b class="m-value" id="metricLoad">22 kg</b>
+        <small>0°면 5kg</small>
+      </div>
+      <div class="metric">
+        <span class="m-ico" aria-hidden="true">🎂</span>
+        <span class="m-label">목 나이</span>
+        <b class="m-value" id="metricAge">44세</b>
+        <small>10°면 23세</small>
+      </div>
+    </div>
+
+    <div class="angle-meter" aria-hidden="true">
+      <div class="meter-track">
+        <div class="meter-marker" id="meterMarker" style="left: 75%"></div>
+      </div>
+      <div class="meter-scale">
+        <span>0° · 5kg</span><span>15°</span><span>30°</span><span>45°</span><span>60° · 27kg</span>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <p class="verdict-line" id="verdictLine">지금 고개 45° — 목이 22kg 아령을 들고 있어요.</p>
+      <p class="compare-line" id="compareLine">정상 자세(10°) 7kg · 23세 대비 목 하중 +15kg, 목 나이 +21세</p>
+    </div>
+
+    <label class="check-row" for="chkTucked">
+      <input type="checkbox" id="chkTucked">
+      <span class="check-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>
+      </span>
+      <span class="check-text">
+        <b>오늘 30초 턱 당기기 완료</b>
+        <small>체크하면 〈오늘의 척추 청구서〉에 완료 표시가 찍혀요</small>
+      </span>
+    </label>
+
+    <div class="result-actions">
+      <button type="button" class="cta-receipt" id="btnReceipt">🧾 오늘의 척추 청구서 뽑기</button>
+      <button type="button" class="cta-copy" id="btnCopy">📋 결과 복사</button>
+    </div>
+    <p class="honest-note">AI 서버 호출 없음 · <b>브라우저 안 각도 공식(Hansraj 2014 경추 하중 모델 기반 참고치)</b>으로 계산해요. 의료 진단이 아니에요.</p>
+  </section>
+
+  <!-- 4. 턱 당기기 루틴 + Pro 알림 모드 + 추천 세팅 -->
+  <section class="card routine-card" aria-label="턱 당기기 루틴과 준비 중인 기능">
+    <span class="kicker">TURTLE FIX · 오늘의 30초 턱 당기기</span>
+    <ul class="routine-list">
+      <li>
+        <span class="r-no" aria-hidden="true">1</span>
+        <div><b>턱을 뒤로 당겨 귀를 어깨 위에 올리기</b><small>머리로 줄을 당기는 느낌으로 10초 × 3회</small></div>
+      </li>
+      <li>
+        <span class="r-no" aria-hidden="true">2</span>
+        <div><b>폰은 눈높이로, 화면은 50cm 밖에</b><small>고개를 45° 숙이면 목이 22kg 아령을 들어요</small></div>
+      </li>
+      <li>
+        <span class="r-no" aria-hidden="true">3</span>
+        <div><b>한 시간 앉을 때마다 30초</b><small>의자 등받이에 등 붙이고 어깨를 내려요</small></div>
+      </li>
+    </ul>
+
+    <div class="pro-box">
+      <span class="kicker">PRO 알림 모드 · 3,900원 예정</span>
+      <p><b>고개 숙일 때마다 삐 소리·진동 알림 + 일간 기록.</b> 실제 결제는 아직 열려 있지 않아요 — 관심 있으면 눌러 주세요.</p>
+      <button type="button" class="pro-btn" id="btnProInterest">관심 있어요 · 3,900원 (결제 준비 중)</button>
+    </div>
+
+    <div class="setup-box">
+      <span class="kicker">TURTLE SETUP · 거북목 추천 세팅</span>
+      <p>노트북 거치대 · 모니터암 · 목 스트레칭기 — <b>추천 세팅 준비 중</b>이에요. 링크가 생기면 여기에 붙일게요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 카메라·사진은 서버로 전송되지 않고 기기 안에서만 처리돼요. 기록을 저장하지 않아요.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 오늘의 척추 청구서 모달 -->
+<div class="modal" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">RECEIPT · 오늘의 척추 청구서 1080×1440</span>
+        <h3 class="modal-title" id="receiptModalTitle">오늘의 척추 청구서</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="receiptCanvas" width="1080" height="1440" aria-label="오늘의 척추 청구서 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">영수증 이미지 저장 (PNG)</button>
+      <button type="button" class="ghost" id="btnCopy2">📋 결과 텍스트 복사</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

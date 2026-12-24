@@ -1,0 +1,18 @@
+{
+  "name": "거북목 블랙박스 (TurtleCam) — 잘 움직이기",
+  "short_name": "거북목 블랙박스",
+  "description": "카메라(전면)나 옆모습 사진으로 귀–어깨 각도를 재서 지금 목 하중(kg)과 목 나이를 알려주고, 〈오늘의 척추 청구서〉 영수증 PNG로 저장해요. 100% 기기 안에서 처리하고 사진·영상은 서버로 보내지 않아요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
