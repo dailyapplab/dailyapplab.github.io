@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>엉덩이 월세 계산기 (ChairRent) — 오늘 몇 시간 앉아 계셨어요?</title>
+  <meta name="description" content="오늘 의자에 앉아 있던 시간을 슬라이더로 고르면 엉덩이 미납 월세, 추정 엉덩이 나이, 허리·혈액순환 게이지, 놓친 걸음 수·칼로리가 영수증으로 찍혀요. 60초 제자리 스트레칭을 끝내면 빨간 '완납' 도장까지. 카메라·로그인·서버 없이 100% 기기 안에서 계산해요.">
+  <meta name="theme-color" content="#0F1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="엉덩이 월세">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="엉덩이 월세 계산기 — 오늘 몇 시간 앉아 계셨어요?">
+  <meta property="og:description" content="8시간 앉았으면 이번 달 엉덩이 월세 18만 원, 엉덩이 나이 54세. 60초 제자리 스트레칭을 끝내면 '완납' 도장이 쾅 찍혀요. 100% 기기 안에서 계산.">
+  <meta property="og:url" content="https://dailyapplab.github.io/chairrent/">
+  <meta property="og:image" content="https://dailyapplab.github.io/chairrent/icons/icon-1024.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="엉덩이 월세 계산기 — 오늘 몇 시간 앉아 계셨어요?">
+  <meta name="twitter:description" content="앉은 시간만 넣으면 엉덩이 미납 월세와 엉덩이 나이가 영수증으로 찍혀요. 60초 스트레칭 완료 시 '완납' 도장.">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app" data-paid="0">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#1B1E26"/>
+        <!-- 의자: 등받침·좌판·다리 -->
+        <rect x="14" y="7" width="15" height="13" rx="4" fill="#C8FF3D"/>
+        <rect x="11" y="20" width="23" height="6" rx="3" fill="#F7F4EC"/>
+        <rect x="20" y="26" width="4" height="7" fill="#B9BEC9"/>
+        <rect x="12" y="32" width="22" height="3.4" rx="1.7" fill="#B9BEC9"/>
+        <circle cx="14" cy="37.4" r="2.2" fill="#6E7585"/>
+        <circle cx="32" cy="37.4" r="2.2" fill="#6E7585"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">엉덩이 월세 계산기 <span class="brand-badge">CHAIRRENT</span></h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>CHAIRRENT · 잘 움직이기</div>
+      </div>
+    </div>
+    <span class="local-chip" title="입력한 시간은 서버로 보내지 않아요">🔒 기기 안</span>
+  </header>
+
+  <!-- 1. 오늘 앉은 시간 슬라이더 -->
+  <section class="card slider-card" aria-label="오늘 앉은 시간 선택">
+    <div class="slider-head">
+      <div>
+        <span class="kicker">SEAT RENT · 오늘 앉은 시간</span>
+        <h2 class="hero-q">오늘 의자에<br>몇 시간 앉으셨어요?</h2>
+      </div>
+      <div class="hours-display" aria-live="polite">
+        <span id="hoursBig">8</span><small>시간</small>
+      </div>
+    </div>
+
+    <input type="range" id="hourSlider" class="hour-slider" min="1" max="12" step="1" value="8"
+           aria-label="오늘 앉아 있던 시간 (1시간부터 12시간)" aria-valuetext="8시간">
+    <div class="slider-scale" aria-hidden="true">
+      <span>1시간</span><span>4시간</span><span>8시간</span><span>12시간</span>
+    </div>
+    <div class="slider-meta">
+      <span>하루 청구액 <b id="dayMini">6,000원</b></span>
+      <span>미납 월세 <b id="monthMini">180,000원</b></span>
+    </div>
+    <div class="quick-chips" role="group" aria-label="빠른 시간 선택">
+      <button type="button" class="time-chip" data-hours="8">직장인 8h</button>
+      <button type="button" class="time-chip" data-hours="10">야근 10h</button>
+      <button type="button" class="time-chip" data-hours="12">시험기간 12h</button>
+    </div>
+  </section>
+
+  <!-- 2. 오늘의 엉덩이 청구서 (실시간 영수증) -->
+  <section class="receipt-wrap" aria-label="오늘의 엉덩이 청구서" aria-live="polite">
+    <div class="paper" id="paper">
+      <div class="paper-head">
+        <span class="paper-brand">✦ CHAIRRENT ✦</span>
+        <h2 class="paper-title">엉덩이 월세 청구서</h2>
+        <span class="paper-sub" id="paperSub">잘 움직이기 · 오늘 앉은 시간 8시간</span>
+      </div>
+      <div class="paper-rule dashed" aria-hidden="true"></div>
+
+      <dl class="paper-rows">
+        <div class="p-row"><dt>앉은 시간</dt><dd id="pHours">8시간</dd></div>
+        <div class="p-row"><dt>추정 엉덩이 나이</dt><dd id="pAge">54세</dd></div>
+        <div class="p-row"><dt>허리 수명</dt><dd id="pWaistYears">−1.0년</dd></div>
+        <div class="p-row p-sub"><dt>허리 부담</dt><dd id="pWaist">92% · 위험</dd></div>
+        <div class="p-row p-sub"><dt>혈액순환</dt><dd id="pCirc">40% · 저하</dd></div>
+      </dl>
+      <div class="paper-rule dashed" aria-hidden="true"></div>
+
+      <div class="bill-box">
+        <span class="bill-label">이번 달 미납 월세 <small>(30일 기준)</small></span>
+        <strong class="bill-amount"><span id="pMonthly">180,000</span><small>원</small></strong>
+        <span class="bill-sub" id="pRateLine">오늘 청구액 6,000원 · 4h 초과 할증 1,000원/h</span>
+      </div>
+      <div class="paper-rule dashed" aria-hidden="true"></div>
+
+      <div class="paper-grade">
+        <span class="grade-label">오늘의 좌식 등급</span>
+        <strong class="grade-title"><span id="pGradeEmoji">🪑</span> <span id="pGrade">의자와 한 몸</span></strong>
+        <span class="grade-line" id="pGradeLine">의자와 한 몸 — 엉덩이가 월세를 냅니다.</span>
+      </div>
+
+      <div class="paper-foot">
+        <span class="paper-code" id="paperNo">NO.CR-1228-8H</span>
+        <span class="paper-brand">@l.siheon_ · 제일 쉬운 웰니스</span>
+      </div>
+
+      <!-- 완납 도장 (타이머 완료 시 쾅) -->
+      <div class="paper-stamp" id="paperStamp" aria-hidden="true">
+        <span class="stamp-word">완납</span>
+        <small class="stamp-sub">60초 스트레칭</small>
+        <small class="stamp-date" id="stampDate">2026.12.28</small>
+      </div>
+    </div>
+
+    <button type="button" class="cta-receipt" id="btnReceipt">🧾 영수증 PNG 저장</button>
+  </section>
+
+  <!-- 3. 몸이 내는 청구서 (게이지 + 지표) -->
+  <section class="card result-card" aria-label="허리·혈액순환 게이지와 놓친 걸음">
+    <div class="card-head">
+      <span class="kicker">BODY BILL · 몸이 내는 청구서</span>
+      <h2>허리·혈액순환 <span class="h2-accent">게이지</span></h2>
+    </div>
+
+    <div class="gauge-list">
+      <div class="gauge-row" data-level="warn">
+        <div class="g-head">
+          <span class="g-name"><span aria-hidden="true">🦴</span> 허리 부담</span>
+          <span class="g-val"><b id="waistPct">92</b>% <em id="waistStatus">위험</em></span>
+        </div>
+        <div class="g-track" role="progressbar" aria-label="허리 부담" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92" id="waistBar">
+          <div class="g-fill" id="waistFill"></div>
+        </div>
+      </div>
+      <div class="gauge-row" data-level="warn">
+        <div class="g-head">
+          <span class="g-name"><span aria-hidden="true">🩸</span> 혈액순환</span>
+          <span class="g-val"><b id="circPct">40</b>% <em id="circStatus">저하</em></span>
+        </div>
+        <div class="g-track" role="progressbar" aria-label="혈액순환" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" id="circBar">
+          <div class="g-fill" id="circFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <span class="m-ico" aria-hidden="true">👟</span>
+        <span class="m-label">앉아서 놓친 걸음</span>
+        <b class="m-value" id="metricSteps">4,000걸음</b>
+        <small>1시간마다 500걸음 기준</small>
+      </div>
+      <div class="metric">
+        <span class="m-ico" aria-hidden="true">🔥</span>
+        <span class="m-label">놓친 칼로리</span>
+        <b class="m-value" id="metricKcal">176 kcal</b>
+        <small>1시간마다 22 kcal 기준</small>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <p class="verdict-line" id="verdictLine">8시간이면 「의자와 한 몸」 — 엉덩이 나이 54세, 이번 달 미납 월세 180,000원.</p>
+      <p class="compare-line" id="saveLine">지금 1시간만 덜 앉으면 월세 30,000원 아껴요.</p>
+    </div>
+    <p class="honest-note">AI 서버 호출 없음 · <b>브라우저 안 좌식 공식</b>으로 만든 재미용 추정치예요. 의학적 진단이 아니에요.</p>
+  </section>
+
+  <!-- 4. 60초 제자리 스트레칭 타이머 -->
+  <section class="card timer-card" id="timerCard" aria-label="60초 제자리 스트레칭 타이머">
+    <div class="card-head">
+      <span class="kicker">60-SECOND STRETCH · 제자리 1분</span>
+      <h2>60초만 일어나면 <span class="h2-accent">완납</span></h2>
+    </div>
+
+    <div class="timer-stage">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="86"/>
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="86"/>
+        </svg>
+        <div class="ring-center" aria-live="polite">
+          <span class="ring-stage" id="timerStageLabel">준비</span>
+          <span class="ring-sec"><b id="timerSec">60</b><small>초</small></span>
+        </div>
+      </div>
+
+      <ol class="stage-list" id="stageList">
+        <li class="stage-item active" data-stage="0">
+          <span class="s-no">1</span>
+          <div class="s-body">
+            <b>기지개·가슴 펴기</b>
+            <small>팔을 위로 쭉 뻗고 가슴을 활짝 펴요 · 20초</small>
+          </div>
+        </li>
+        <li class="stage-item" data-stage="1">
+          <span class="s-no">2</span>
+          <div class="s-body">
+            <b>골반·햄스트링 펴기</b>
+            <small>한 발 앞으로 내밀고 상체를 천천히 숙여요 · 20초</small>
+          </div>
+        </li>
+        <li class="stage-item" data-stage="2">
+          <span class="s-no">3</span>
+          <div class="s-body">
+            <b>까치발·제자리 걷기</b>
+            <small>까치발로 제자리 걸으며 종아리 펌프질 · 20초</small>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="timer-actions">
+      <button type="button" class="cta-timer" id="btnTimerToggle">▶ 60초 시작</button>
+      <button type="button" class="ghost-btn" id="btnTimerReset">↺ 리셋</button>
+    </div>
+    <p class="timer-hint" id="timerHint">완료하면 영수증에 빨간 <b>‘완납’</b> 도장이 쾅 찍혀요.</p>
+
+    <!-- 완납 도장 쾅! -->
+    <div class="stamp" id="stamp" aria-hidden="true">
+      <span class="stamp-word">완납</span>
+      <small class="stamp-sub">60초 스트레칭 완료</small>
+      <small class="stamp-date" id="stampDate2">2026.12.28</small>
+    </div>
+  </section>
+
+  <!-- 5. PWYW 후원 안내 + l.siheon_ -->
+  <section class="card routine-card" aria-label="후원 안내와 웰니스 채널">
+    <div class="pwyw-box">
+      <span class="kicker">PWYW · 커피값 후원</span>
+      <p>이 앱은 광고도 로그인도 없이 무료예요. 도움이 됐다면 커피 한 잔 값 후원(PWYW)으로 운영을 도와주세요. <b>후원 페이지는 준비 중</b>이라 지금은 안내만 해둘게요.</p>
+    </div>
+    <a class="wellness-link" href="https://www.instagram.com/l.siheon_/" target="_blank" rel="noopener">
+      <span class="wl-badge">@l.siheon_</span>
+      <span class="wl-text">제일 쉬운 웰니스 — 잘 먹고 · 잘 자고 · 잘 움직이기</span>
+      <span class="wl-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 입력한 시간은 서버로 전송되지 않고 기기 안에서만 계산돼요. 기록을 저장하지 않아요.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 영수증 PNG 모달 -->
+<div class="modal" id="receiptModal" hidden role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">RECEIPT · 엉덩이 월세 청구서 1080×1440</span>
+        <h3 class="modal-title" id="receiptModalTitle">영수증 미리보기</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="receiptCanvas" width="1080" height="1440" aria-label="엉덩이 월세 청구서 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">영수증 이미지 저장 (PNG)</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/chaircalc.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

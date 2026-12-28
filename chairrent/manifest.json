@@ -1,0 +1,18 @@
+{
+  "name": "엉덩이 월세 계산기 (ChairRent) — 잘 움직이기",
+  "short_name": "엉덩이 월세",
+  "description": "오늘 의자에 앉아 있던 시간을 슬라이더로 고르면 엉덩이 미납 월세, 추정 엉덩이 나이, 허리·혈액순환 게이지, 놓친 걸음 수·칼로리가 영수증으로 찍혀요. 60초 제자리 스트레칭을 끝내면 빨간 '완납' 도장까지. 100% 기기 안에서 계산해요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
