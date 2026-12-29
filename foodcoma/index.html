@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>점심 식곤증 예보관 (FoodComa) — 오늘 점심, 몇 시에 눈꺼풀이 내려올까?</title>
+  <meta name="description" content="점심 메뉴·식사 시각·밥 양·후식 음료만 탭하면 ‘오후 2시 14분 · 눈꺼풀 셧다운 확정’ 같은 식곤증 특보와 시간대별 졸음 곡선을 뽑아 줘요. 식후 10분 걷기를 끝내면 ‘방어 성공’ 도장까지. 로그인·서버 없이 100% 기기 안에서 계산해요.">
+  <meta name="theme-color" content="#0F1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="식곤증 예보관">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="점심 식곤증 예보관 — 오늘 점심, 몇 시에 눈꺼풀이 내려올까?">
+  <meta property="og:description" content="돈까스 먹고 12:30에 끝냈으면 오후 2시 14분 · 눈꺼풀 셧다운 확정. 점심 메뉴만 탭하면 식곤증 특보가 나와요. 100% 기기 안에서 계산.">
+  <meta property="og:url" content="https://dailyapplab.github.io/foodcoma/">
+  <meta property="og:image" content="https://dailyapplab.github.io/foodcoma/icons/icon-1024.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="점심 식곤증 예보관 — 오늘 점심, 몇 시에 눈꺼풀이 내려올까?">
+  <meta name="twitter:description" content="점심 메뉴만 탭하면 ‘오후 2시 14분 · 눈꺼풀 셧다운 확정’ 식곤증 특보가 나와요. 식후 10분 걷기로 방어 성공 도장까지.">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app" data-defended="0">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#1B1E26"/>
+        <!-- 밥그릇 -->
+        <path d="M8.6 22.4h26.8c0 7.2-5.6 12.2-13.4 12.2S8.6 29.6 8.6 22.4z" fill="#F7F4EC"/>
+        <ellipse cx="22" cy="22.4" rx="12.2" ry="4.4" fill="#FFFFFF"/>
+        <rect x="17" y="33.2" width="10" height="3" rx="1.5" fill="#B9BEC9"/>
+        <!-- z z -->
+        <path d="M26.2 6.6h6.6l-6.6 6.6h6.6" fill="none" stroke="#C8FF3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14.4 9.6h4.8l-4.8 4.8h4.8" fill="none" stroke="#C8FF3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">점심 식곤증 예보관 <span class="brand-badge">FoodComa</span></h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>FOODCOMA · 잘 먹고</div>
+      </div>
+    </div>
+    <span class="local-chip" title="입력한 내용은 서버로 보내지 않아요">🔒 기기 안</span>
+  </header>
+
+  <!-- 1. 오늘 점심 메뉴 선택 -->
+  <section class="card menu-card" aria-label="오늘 점심 메뉴 선택">
+    <div class="card-head">
+      <span class="kicker">TODAY'S LUNCH · 오늘 점심</span>
+      <h2>오늘 점심 <span class="h2-accent">뭐 드셨어요?</span></h2>
+    </div>
+    <div class="cat-tabs" id="catTabs" role="tablist" aria-label="메뉴 분류"></div>
+    <div class="menu-grid" id="menuGrid" role="group" aria-label="점심 메뉴 목록"></div>
+    <p class="menu-picked" id="menuPicked" aria-live="polite">고른 메뉴 · 🍱 돈까스</p>
+  </section>
+
+  <!-- 2. 식사 보정 -->
+  <section class="card tune-card" aria-label="식사 보정">
+    <div class="card-head">
+      <span class="kicker">TUNE · 식사 보정</span>
+      <h2>언제, 얼마나 먹었나요?</h2>
+    </div>
+
+    <div class="tune-block">
+      <div class="tune-head">
+        <span class="tune-label">식사 완료 시각</span>
+        <input type="time" id="mealTime" class="time-input" value="12:30" step="60" aria-label="식사 완료 시각">
+      </div>
+      <div class="time-chips" role="group" aria-label="식사 완료 시각 빠른 선택">
+        <button type="button" class="time-chip" data-time="now">지금</button>
+        <button type="button" class="time-chip" data-time="720">12:00</button>
+        <button type="button" class="time-chip" data-time="750">12:30</button>
+        <button type="button" class="time-chip" data-time="780">13:00</button>
+      </div>
+    </div>
+
+    <div class="tune-block">
+      <span class="tune-label">밥·면 양</span>
+      <div class="seg" id="portionSeg" role="group" aria-label="밥·면 양"></div>
+    </div>
+
+    <div class="tune-block">
+      <span class="tune-label">후식 음료</span>
+      <div class="seg seg-drink" id="drinkSeg" role="group" aria-label="후식 음료"></div>
+    </div>
+  </section>
+
+  <!-- 3. 식곤증 특보 (기상청 특보 카드 스타일) -->
+  <section class="bulletin-wrap" aria-label="식곤증 특보 카드" aria-live="polite">
+    <article class="bulletin" id="bulletin" data-grade="shutdown" data-defended="0">
+      <div class="b-top">
+        <span class="b-agency">✦ 식곤증 예보관 · FOODCOMA ✦</span>
+        <span class="b-no" id="bNo">제 1229-72호</span>
+      </div>
+
+      <div class="b-band">
+        <span class="b-band-label">식 곤 증 특 보</span>
+        <strong class="b-band-word" id="bGrade">셧다운 확정</strong>
+      </div>
+
+      <div class="b-hero">
+        <span class="b-eyebrow">예상 피크 졸음 시각</span>
+        <strong class="b-time" id="bPeak">오후 2시 14분</strong>
+        <span class="b-sub" id="bHeroSub">눈꺼풀 셧다운 확정</span>
+      </div>
+
+      <p class="b-reason" id="bReason">돈까스 보통 — 탄수·당 부담 72점. 식후 1시간 44분 뒤에 눈꺼풀이 내려앉아요.</p>
+
+      <div class="b-rule" aria-hidden="true"></div>
+
+      <dl class="b-rows">
+        <div class="b-row"><dt>점심 메뉴</dt><dd id="bMenu">🍱 돈까스</dd></div>
+        <div class="b-row"><dt>밥·면 양</dt><dd id="bPortion">보통</dd></div>
+        <div class="b-row"><dt>후식 음료</dt><dd id="bDrink">없음</dd></div>
+        <div class="b-row"><dt>혈당 스파이크 위험도 <small>(추정)</small></dt><dd id="bSpike">80% · 매우 높음</dd></div>
+        <div class="b-row"><dt>오늘의 졸음 강도</dt><dd id="bLoad">72 / 100</dd></div>
+      </dl>
+
+      <div class="b-rule" aria-hidden="true"></div>
+
+      <div class="b-curve-head">
+        <span class="b-curve-title">시간대별 졸음 곡선</span>
+        <span class="b-legend" aria-hidden="true">
+          <i class="lg-line lg-now"></i>방어 전
+          <i class="lg-line lg-walk"></i>10분 산책 후
+        </span>
+      </div>
+      <div class="b-curve">
+        <svg id="curveSvg" class="curve-svg" viewBox="0 0 640 252" role="img" aria-label="시간대별 졸음 곡선"></svg>
+      </div>
+
+      <div class="b-defense">
+        <span class="b-def-kicker">방어 미션</span>
+        <strong class="b-def-title">식후 10분 걷기</strong>
+        <span class="b-def-line" id="bDefenseLine">식후 10분 걷기 → 졸음 강도 72 → 56점 · ‘경보’ 단계로 완화</span>
+      </div>
+
+      <div class="b-foot">
+        <span class="b-foot-line" id="bIssued">발표 2026.12.29 14:22 · NO.FC-1229-72 · 100% 기기 안 계산</span>
+        <span class="b-foot-brand">@l.siheon_ · 제일 쉬운 웰니스</span>
+      </div>
+
+      <!-- 방어 성공 도장 (10분 타이머 완료 시 쾅) -->
+      <div class="b-stamp" id="bStamp" aria-hidden="true">
+        <span class="stamp-word">방어 성공</span>
+        <small class="stamp-sub">10분 산책 완료</small>
+        <small class="stamp-date" id="stampDate">2026.12.29</small>
+      </div>
+    </article>
+
+    <button type="button" class="cta-receipt" id="btnCard">🖼 특보 카드 PNG 저장</button>
+    <p class="honest-note">재미로 보는 <b>참고용 추정치</b>예요. 의학적 진단이 아니고, 입력한 내용은 서버로 가지 않아요.</p>
+  </section>
+
+  <!-- 4. 방어 미션: 식후 10분 걷기 타이머 -->
+  <section class="card timer-card" id="timerCard" aria-label="식후 10분 걷기 타이머">
+    <div class="card-head">
+      <span class="kicker">DEFENSE MISSION · 방어 미션</span>
+      <h2>식후 10분만 걸으면 <span class="h2-accent">방어 성공</span></h2>
+    </div>
+
+    <div class="timer-stage">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="86"/>
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="86"/>
+        </svg>
+        <div class="ring-center" aria-live="polite">
+          <span class="ring-stage" id="timerStageLabel">준비</span>
+          <span class="ring-time"><b id="timerClock">10:00</b></span>
+        </div>
+      </div>
+
+      <ol class="stage-list" id="stageList">
+        <li class="stage-item active" data-stage="0">
+          <span class="s-no">1</span>
+          <div class="s-body">
+            <b>시동 걸기</b>
+            <small>자리에서 일어나 천천히 걷기 시작 · 3분 20초</small>
+          </div>
+        </li>
+        <li class="stage-item" data-stage="1">
+          <span class="s-no">2</span>
+          <div class="s-body">
+            <b>페이스 올리기</b>
+            <small>팔을 자연스럽게 흔들며 조금 빠르게 걷기 · 3분 20초</small>
+          </div>
+        </li>
+        <li class="stage-item" data-stage="2">
+          <span class="s-no">3</span>
+          <div class="s-body">
+            <b>마무리</b>
+            <small>속도를 줄이고 심호흡 세 번 · 3분 20초</small>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="timer-actions">
+      <button type="button" class="cta-timer" id="btnTimerToggle">▶ 10분 산책 시작</button>
+      <button type="button" class="ghost-btn" id="btnTimerReset">↺ 리셋</button>
+    </div>
+    <p class="timer-hint" id="timerHint">완료하면 특보에 <b>‘방어 성공’</b> 도장이 쾅 찍혀요.</p>
+
+    <!-- 방어 성공 도장 쾅! -->
+    <div class="stamp" id="stamp" aria-hidden="true">
+      <span class="stamp-word">방어 성공</span>
+      <small class="stamp-sub">10분 산책 완료</small>
+      <small class="stamp-date" id="stampDate2">2026.12.29</small>
+    </div>
+  </section>
+
+  <!-- 5. PWYW 후원 안내 + l.siheon_ -->
+  <section class="card routine-card" aria-label="후원 안내와 웰니스 채널">
+    <div class="pwyw-box">
+      <span class="kicker">PWYW · 커피값 후원</span>
+      <p>이 앱은 광고도 로그인도 없이 무료예요. 도움이 됐다면 커피 한 잔 값 후원(PWYW)으로 운영을 도와주세요. <b>후원 페이지는 준비 중</b>이라 지금은 안내만 해둘게요.</p>
+    </div>
+    <a class="wellness-link" href="https://www.instagram.com/l.siheon_/" target="_blank" rel="noopener">
+      <span class="wl-badge">@l.siheon_</span>
+      <span class="wl-text">제일 쉬운 웰니스 — 잘 먹고 · 잘 자고 · 잘 움직이기</span>
+      <span class="wl-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 입력한 메뉴·시각은 서버로 전송되지 않고 기기 안에서만 계산돼요. 기록을 저장하지 않아요.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 특보 카드 PNG 모달 -->
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">SPECIAL REPORT · 식곤증 특보 카드 1080×1440</span>
+        <h3 class="modal-title" id="cardModalTitle">특보 카드 미리보기</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="cardCanvas" width="1080" height="1440" aria-label="식곤증 특보 카드 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">특보 카드 이미지 저장 (PNG)</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/foodcalc.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

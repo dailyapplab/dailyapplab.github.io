@@ -1,0 +1,18 @@
+{
+  "name": "점심 식곤증 예보관 (FoodComa) — 잘 먹고",
+  "short_name": "식곤증 예보관",
+  "description": "점심 메뉴·식사 시각·밥 양·후식 음료만 탭하면 식곤증 경보 등급과 예상 피크 졸음 시각, 시간대별 졸음 곡선을 기상청 특보 카드로 뽑아 줘요. 식후 10분 걷기를 끝내면 '방어 성공' 도장까지. 100% 기기 안에서 계산해요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
