@@ -1,0 +1,18 @@
+{
+  "name": "침대 릴스 통행료 (ScrollToll) — 잘 자기",
+  "short_name": "릴스 통행료",
+  "description": "취침 전 침대에서 본 릴스 시간·목표 기상 시각·취침 직전 모드를 고르면 뇌 배터리 잔량과 추가 커피값 청구서 영수증이 나와요. 30초 '지금 폰 충전기에 꽂고 눈 감기' 방어 타이머를 끝내면 '취침 방어 성공' 도장까지. 100% 기기 안에서 계산해요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>침대 릴스 통행료 (ScrollToll) — 침대에서 릴스 40분 본 값, 오늘 아침 뇌 배터리 -22%</title>
+  <meta name="description" content="취침 전 침대에서 본 릴스 시간만 고르면 ‘뇌 배터리 -22% · 추가 커피값 9,000원’ 영수증이 나와요. 30초 ‘지금 폰 충전기에 꽂고 눈 감기’ 방어 타이머를 끝내면 ‘취침 방어 성공’ 도장까지. 로그인·서버 없이 100% 기기 안에서 계산해요.">
+  <meta name="theme-color" content="#0F1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="릴스 통행료">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="침대 릴스 통행료 — 침대에서 릴스 40분 본 값, 뇌 배터리 -22%">
+  <meta property="og:description" content="침대에서 릴스 40분 본 값, 오늘 아침 뇌 배터리 -22% 청구됐습니다. 추가 커피값 9,000원 영수증과 30초 ‘폰 꽂고 눈 감기’ 방어 타이머. 100% 기기 안에서 계산.">
+  <meta property="og:url" content="https://dailyapplab.github.io/scrolltoll/">
+  <meta property="og:image" content="https://dailyapplab.github.io/scrolltoll/icons/icon-1024.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="침대 릴스 통행료 — 뇌 배터리 -22% 청구서">
+  <meta name="twitter:description" content="침대에서 릴스 40분 본 값, 오늘 아침 뇌 배터리 -22% 청구됐습니다. 30초 ‘폰 꽂고 눈 감기’로 방어 성공 도장까지.">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app" data-defended="0" data-tier="t2">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#1B1E26"/>
+        <!-- 달 -->
+        <path d="M12.8 8.2a8.2 8.2 0 1 0 6.6 12.9 6.8 6.8 0 1 1-6.6-12.9z" fill="#C8FF3D" opacity="0.9"/>
+        <!-- 폰 + 재생 버튼 -->
+        <rect x="17.5" y="8.5" width="14.5" height="25" rx="3.6" fill="#0B0D11" stroke="#C8FF3D" stroke-width="2.2"/>
+        <path d="M23 16.6l6 4.1-6 4.1z" fill="#C8FF3D"/>
+        <!-- 통행료 동전 배지 -->
+        <circle cx="34" cy="32.4" r="6.4" fill="#FF4D4D"/>
+        <path d="M31.1 32.4h5.8M31.1 32.4l2-2M31.1 32.4l2 2" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.6 0)"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">침대 릴스 통행료 <span class="brand-badge">ScrollToll</span></h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>SCROLLTOLL · 잘 자기</div>
+      </div>
+    </div>
+    <span class="local-chip" title="입력한 내용은 서버로 보내지 않아요">🔒 기기 안</span>
+  </header>
+
+  <!-- 0. 3초 훅 -->
+  <section class="hook-card" aria-label="오늘 아침 청구 요약">
+    <span class="kicker">3-SEC HOOK · 오늘 아침 청구</span>
+    <p class="hook-line">침대에서 릴스 <b id="hookReel">40분</b> 본 값,<br>오늘 아침 뇌 배터리 <em id="hookBattery">-22%</em> 청구됐습니다.</p>
+  </section>
+
+  <!-- 1. 취침 전 릴스 시청 시간 -->
+  <section class="card reel-card" aria-label="취침 전 릴스 시청 시간 선택">
+    <div class="card-head">
+      <span class="kicker">BEDTIME SCROLL · 취침 전 릴스</span>
+      <h2>어젯밤 침대에서 <span class="h2-accent">몇 분 보셨어요?</span></h2>
+    </div>
+
+    <div class="reel-readout" aria-live="polite">
+      <b id="reelValue">40</b><span class="unit">분</span>
+      <small id="reelSub">슬라이더를 밀거나 칩을 탭</small>
+    </div>
+
+    <input type="range" id="reelRange" class="reel-range" min="10" max="180" step="5" value="40"
+      aria-label="취침 전 릴스 시청 시간(분)" aria-valuetext="40분">
+    <div class="range-ends" aria-hidden="true"><span>10분</span><span>180분</span></div>
+
+    <div class="reel-chips" id="reelChips" role="group" aria-label="릴스 시청 시간 빠른 선택"></div>
+  </section>
+
+  <!-- 2. 목표 기상 시각 + 모드 보정 -->
+  <section class="card tune-card" aria-label="목표 기상 시각과 취침 직전 모드 선택">
+    <div class="card-head">
+      <span class="kicker">TARGET WAKE · 목표 기상</span>
+      <h2>몇 시에 <span class="h2-accent">일어나야 하나요?</span></h2>
+    </div>
+
+    <div class="tune-block">
+      <div class="tune-head">
+        <span class="tune-label">목표 기상 시각</span>
+        <input type="time" id="wakeTime" class="time-input" value="07:00" step="60" aria-label="목표 기상 시각">
+      </div>
+      <div class="time-chips" id="wakeChips" role="group" aria-label="목표 기상 시각 빠른 선택"></div>
+    </div>
+
+    <div class="tune-block">
+      <span class="tune-label">취침 직전 모드·밝기 보정</span>
+      <div class="mode-seg" id="modeSeg" role="group" aria-label="취침 직전 모드·밝기 보정"></div>
+    </div>
+  </section>
+
+  <!-- 3. 영수증 청구서 -->
+  <section class="receipt-wrap" aria-label="침대 릴스 통행료 영수증" aria-live="polite">
+    <article class="receipt" id="receipt" data-tier="t2" data-defended="0">
+      <div class="r-top">
+        <span class="r-agency">✦ 침대 릴스 통행료 · SCROLLTOLL ✦</span>
+        <span class="r-no" id="rNo">제 1230-22호</span>
+      </div>
+
+      <div class="r-band">
+        <span class="r-band-label">오 늘 아 침 청 구</span>
+        <strong class="r-band-word" id="rBandWord">뇌 배터리 -22%</strong>
+        <span class="r-tier" id="rTier">2종 통행료</span>
+      </div>
+
+      <div class="r-hero">
+        <span class="r-eyebrow">오늘 아침 뇌 배터리 잔량</span>
+        <strong class="r-battery"><span id="rBattery">78</span><small>%</small></strong>
+        <span class="r-sub" id="rHeroSub">릴스 0분이면 96% · -18%p 더 깎임</span>
+      </div>
+
+      <p class="r-reason" id="rReason">릴스 40분 + 입면 지연 38분 — 잠든 시각이 00:48로 밀려 실수면이 5시간 50분으로 줄었어요.</p>
+
+      <div class="r-rule" aria-hidden="true"></div>
+
+      <dl class="r-rows">
+        <div class="r-row"><dt>권장 취침 시각 <small>(7시간 30분 전)</small></dt><dd id="rIdealBed">23:30</dd></div>
+        <div class="r-row"><dt>릴스 시청 시간</dt><dd id="rReel">40분</dd></div>
+        <div class="r-row"><dt>취침 직전 모드</dt><dd id="rMode">어두운 방 밝은 화면</dd></div>
+        <div class="r-row"><dt>추정 입면 지연</dt><dd id="rDelay">38분</dd></div>
+        <div class="r-row"><dt>실제 잠든 시각 <small>(추정)</small></dt><dd id="rAsleep">00:48</dd></div>
+        <div class="r-row"><dt>목표 기상 시각</dt><dd id="rWake">07:00</dd></div>
+        <div class="r-row"><dt>예상 실수면 시간</dt><dd id="rRealSleep">5시간 50분</dd></div>
+        <div class="r-row"><dt>추정 수면 효율 손실</dt><dd id="rEff">6%</dd></div>
+      </dl>
+
+      <div class="r-rule" aria-hidden="true"></div>
+
+      <div class="r-curve-head">
+        <span class="r-curve-title">시간대별 뇌 배터리 회복 곡선</span>
+        <span class="r-legend" aria-hidden="true">
+          <i class="lg-line lg-base"></i>릴스 0분
+          <i class="lg-line lg-now"></i>릴스 <span id="rLegendReel">40분</span>
+        </span>
+      </div>
+      <div class="r-curve">
+        <svg id="curveSvg" class="curve-svg" viewBox="0 0 640 260" role="img" aria-label="시간대별 뇌 배터리 회복 곡선"></svg>
+      </div>
+
+      <div class="r-coffee">
+        <span class="r-coffee-kicker">추가 커피값 청구서</span>
+        <div class="r-coffee-main">
+          <span class="r-coffee-item">아메리카노 <b id="rShots">2.0</b>잔 환산</span>
+          <strong class="r-coffee-cost" id="rCoffeeCost">9,000원</strong>
+        </div>
+        <span class="r-coffee-sub" id="rMonthly">이 페이스로 한 달(20일)이면 180,000원 · 잃은 잠은 커피로 되돌리는 셈</span>
+      </div>
+
+      <div class="r-defense">
+        <span class="r-def-kicker">방어 미션 · 30초 ‘폰 충전기에 꽂고 눈 감기’</span>
+        <strong class="r-def-title">지금 폰을 내려놓으면 추가 청구 ₩0</strong>
+        <span class="r-def-line" id="rDefenseLine">지금 멈추면 뇌 배터리 78%에서 추가 청구 ₩0 · 30초 타이머를 끝내면 도장이 찍혀요.</span>
+      </div>
+
+      <div class="r-foot">
+        <span class="r-foot-line" id="rIssued">발행 2026.12.30 20:38 · NO.ST-1230-22 · 100% 기기 안 계산</span>
+        <span class="r-foot-brand">@l.siheon_ · 제일 쉬운 웰니스</span>
+      </div>
+
+      <!-- 취침 방어 성공 도장 -->
+      <div class="r-stamp" id="rStamp" aria-hidden="true">
+        <span class="stamp-word">취침 방어<br>성공</span>
+        <small class="stamp-sub">30초 완료</small>
+        <small class="stamp-date" id="stampDate">2026.12.30</small>
+      </div>
+    </article>
+
+    <button type="button" class="cta-receipt" id="btnCard">🖼 영수증 카드 PNG 저장</button>
+    <p class="honest-note"><b>재미와 습관 관리를 위한 추정치이며 의학적 진단이 아닙니다.</b> 입력한 시간은 서버로 가지 않아요.</p>
+  </section>
+
+  <!-- 4. 30초 방어 타이머 -->
+  <section class="card timer-card" id="timerCard" aria-label="30초 취침 방어 타이머">
+    <div class="card-head">
+      <span class="kicker">30-SEC DEFENSE · 방어 타이머</span>
+      <h2>지금 폰 충전기에 꽂고 <span class="h2-accent">눈 감기</span></h2>
+    </div>
+
+    <div class="timer-stage">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="86"/>
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="86"/>
+        </svg>
+        <div class="ring-center" aria-live="polite">
+          <span class="ring-stage" id="timerStageLabel">준비</span>
+          <span class="ring-time"><b id="timerClock">0:30</b></span>
+        </div>
+      </div>
+
+      <ol class="stage-list" id="stageList">
+        <li class="stage-item active" data-stage="0">
+          <span class="s-no">1</span>
+          <div class="s-body">
+            <b>폰 충전기에 꽂기</b>
+            <small>케이블에 연결하고 화면을 아래로 뒤집기 · 10초</small>
+          </div>
+        </li>
+        <li class="stage-item" data-stage="1">
+          <span class="s-no">2</span>
+          <div class="s-body">
+            <b>화면 끄고 숨 내쉬기</b>
+            <small>천장을 보고 길게 후~ 숨을 내쉬기 · 10초</small>
+          </div>
+        </li>
+        <li class="stage-item" data-stage="2">
+          <span class="s-no">3</span>
+          <div class="s-body">
+            <b>눈 감고 그대로</b>
+            <small>다시 폰을 들지 않고 눈꺼풀 내리기 · 10초</small>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <p class="calm-note" id="calmNote">시작하면 화면이 어두운 진정 톤으로 바뀌어요.</p>
+
+    <div class="timer-actions">
+      <button type="button" class="cta-timer" id="btnTimerToggle">▶ 지금 폰 충전기에 꽂고 눈 감기</button>
+      <button type="button" class="ghost-btn" id="btnTimerReset">↺ 리셋</button>
+    </div>
+    <p class="timer-hint" id="timerHint">30초를 끝내면 영수증에 <b>‘취침 방어 성공’</b> 도장이 쾅 찍혀요.</p>
+    <p class="defense-record" id="defenseRecord">오늘 방어 기록 · 아직 없음</p>
+
+    <!-- 취침 방어 성공 도장 쾅! -->
+    <div class="stamp" id="stamp" aria-hidden="true">
+      <span class="stamp-word">취침 방어<br>성공</span>
+      <small class="stamp-sub">30초 완료</small>
+      <small class="stamp-date" id="stampDate2">2026.12.30</small>
+    </div>
+  </section>
+
+  <!-- 5. PWYW 후원 안내 + l.siheon_ -->
+  <section class="card routine-card" aria-label="후원 안내와 웰니스 채널">
+    <div class="pwyw-box">
+      <span class="kicker">PWYW · 커피값 후원</span>
+      <p>이 앱은 광고도 로그인도 없이 무료예요. 도움이 됐다면 원하는 만큼 후원(PWYW)으로 운영을 도와주세요. <b>후원 페이지는 곧 오픈 예정</b>이라 지금은 자리만 비워 둘게요.</p>
+    </div>
+    <a class="wellness-link" href="https://www.instagram.com/l.siheon_/" target="_blank" rel="noopener">
+      <span class="wl-badge">@l.siheon_</span>
+      <span class="wl-text">제일 쉬운 웰니스 — 잘 먹고 · 잘 자고 · 잘 움직이기</span>
+      <span class="wl-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 입력한 시간·기상 시각은 서버로 전송되지 않고 기기 안에서만 계산돼요. 방어 기록은 이 기기의 브라우저에만 저장돼요.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 영수증 카드 PNG 모달 -->
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">RECEIPT CARD · 침대 릴스 통행료 영수증 1080×1440</span>
+        <h3 class="modal-title" id="cardModalTitle">영수증 카드 미리보기</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="cardCanvas" width="1080" height="1440" aria-label="침대 릴스 통행료 영수증 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">영수증 카드 이미지 저장 (PNG)</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/scrollcalc.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
