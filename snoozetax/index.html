@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>스누즈택스 (SnoozeTax) — 알람 5분 미루기 할부 계산기</title>
+  <meta name="description" content="희망 기상 시각·알람 개수·스누즈 간격만 세 번 탭하면 마지막 90분 수면 사이클이 몇 조각 났는지 타임라인으로 보여 주고, 하루·한 달·1년 ‘피곤함 할부’ 영수증과 딱 1개 알람 시각을 계산해요. 로그인·서버 없이 100% 기기 안에서 계산.">
+  <meta name="theme-color" content="#0F1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="스누즈택스">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="스누즈택스 — 알람 5분 미루기 할부 계산기">
+  <meta property="og:description" content="알람 5개·5분 간격이면 마지막 90분 수면 사이클이 5조각. 한 달이면 피곤함 12시간 28분을 할부로 냅니다. 딱 1개 알람 시각까지 계산. 100% 기기 안에서 계산.">
+  <meta property="og:url" content="https://dailyapplab.github.io/snoozetax/">
+  <meta property="og:image" content="https://dailyapplab.github.io/snoozetax/icons/icon-1024.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="스누즈택스 — 알람 5분 미루기 할부 계산기">
+  <meta name="twitter:description" content="알람 5개·5분 간격이면 마지막 90분 사이클이 5조각. 한 달 피곤함 할부 12시간 28분 영수증과 딱 1개 알람 시각.">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" width="46" height="46" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#1B1E26"/>
+        <path d="M10.8 12 L15.4 8.4 M33.2 12 L28.6 8.4" fill="none" stroke="#C8FF3D" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="22" cy="23" r="11.2" fill="#0B0D11" stroke="#C8FF3D" stroke-width="2.4"/>
+        <path d="M22 23 V16.2 M22 23 L27.3 25.3" fill="none" stroke="#C8FF3D" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M15 35.6 L13 38 M29 35.6 L31 38" fill="none" stroke="#C8FF3D" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="33.4" cy="32.8" r="6.4" fill="#FF4D4D"/>
+        <path d="M30.5 32.8 h5.8 M33.4 29.9 v5.8" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">스누즈택스 <span class="brand-badge">SnoozeTax</span></h1>
+        <div class="brand-sub"><span class="dot" aria-hidden="true"></span>SNOOZETAX · 잘 자기</div>
+      </div>
+    </div>
+    <span class="local-chip" title="입력한 내용은 서버로 보내지 않아요">🔒 기기 안</span>
+  </header>
+
+  <!-- 0. 3초 훅 -->
+  <section class="hook-card" aria-label="오늘 아침 청구 요약">
+    <span class="kicker">3-SEC HOOK · 오늘 아침 청구</span>
+    <p class="hook-line"><span id="hookL1">알람 5개 · 5분 간격 — 마지막 90분 수면 사이클이 5조각.</span><br><span id="hookL2">한 달이면 피곤함 <em id="hookMonthly">12시간 28분</em>을 할부로 냅니다.</span></p>
+  </section>
+
+  <!-- 1. 입력 — 세 번 탭이면 끝 -->
+  <section class="card input-card" aria-label="희망 기상 시각·알람 개수·스누즈 간격 입력">
+    <div class="card-head">
+      <span class="kicker">3-TAP INPUT · 세 번 탭이면 끝</span>
+      <h2>알람, <span class="h2-accent">어떻게 맞춰 두셨어요?</span></h2>
+    </div>
+
+    <div class="in-block">
+      <div class="in-head">
+        <span class="in-no">1</span>
+        <span class="in-label">희망 기상 시각</span>
+        <b class="in-value" id="wakeValue">07:00</b>
+      </div>
+      <input type="range" id="wakeRange" class="time-range" min="360" max="600" step="10" value="420"
+        aria-label="희망 기상 시각" aria-valuetext="07:00">
+      <div class="range-ends" aria-hidden="true"><span>06:00</span><span>10:00</span></div>
+      <div class="chip-row" id="wakeChips" role="group" aria-label="희망 기상 시각 빠른 선택"></div>
+    </div>
+
+    <div class="in-block">
+      <div class="in-head">
+        <span class="in-no">2</span>
+        <span class="in-label">알람 개수</span>
+        <b class="in-value" id="alarmValue">5개</b>
+      </div>
+      <div class="alarm-grid" id="alarmGrid" role="group" aria-label="알람 개수 (1~10개)"></div>
+      <p class="in-note" id="alarmNote">첫 알람 06:40 → 마지막 알람 07:00 · 20분</p>
+    </div>
+
+    <div class="in-block">
+      <div class="in-head">
+        <span class="in-no">3</span>
+        <span class="in-label">스누즈 간격</span>
+        <b class="in-value" id="snoozeValue">5분</b>
+      </div>
+      <div class="seg" id="snoozeSeg" role="group" aria-label="스누즈 간격"></div>
+    </div>
+  </section>
+
+  <!-- 2. 마지막 90분 타임라인 -->
+  <section class="card timeline-card" aria-label="마지막 90분 수면 사이클 타임라인">
+    <div class="card-head">
+      <span class="kicker">LAST 90 MIN · 마지막 수면 사이클</span>
+      <h2 id="tlTitle">마지막 90분이 <span class="h2-accent">5조각</span>으로 끊겼어요</h2>
+    </div>
+
+    <div class="tl-axis" aria-hidden="true">
+      <span id="tlStartLabel">05:30</span>
+      <span class="tl-mid">90분 사이클</span>
+      <span id="tlEndLabel">기상 07:00</span>
+    </div>
+    <div class="tl-track" id="tlTrack" role="img" aria-label="마지막 90분 수면 구간 타임라인"></div>
+    <div class="tl-legend" id="tlLegend"></div>
+
+    <div class="tl-compare">
+      <div class="tl-compare-head">
+        <span class="tl-compare-label">딱 1개 알람이면</span>
+        <span class="tl-compare-value">90분 통째로 회복</span>
+      </div>
+      <div class="tl-compare-bar" aria-hidden="true"><span></span></div>
+    </div>
+
+    <p class="tl-note" id="tlNote">알람 5개가 06:40부터 07:00까지 5분마다 울려, 마지막 90분 사이클이 70분 + 5분×4조각으로 끊겼어요.</p>
+  </section>
+
+  <!-- 3. 영수증 청구서 -->
+  <section class="receipt-wrap" aria-label="피곤함 할부 청구서 영수증" aria-live="polite">
+    <article class="receipt" id="receipt" data-grade="g2" data-challenged="0">
+      <div class="r-top">
+        <span class="r-agency">✦ 스누즈택스 · 피곤함 할부 청구서 ✦</span>
+        <span class="r-no" id="rNo">NO.SZ-0102-34</span>
+      </div>
+
+      <div class="r-band">
+        <span class="r-band-label">오 늘 아 침 피 곤 함</span>
+        <strong class="r-band-word" id="rBandWord">하루 34분</strong>
+        <span class="r-grade" id="rGrade">알람 수집가</span>
+      </div>
+
+      <div class="r-hero">
+        <span class="r-eyebrow">하루 피곤함 할부</span>
+        <strong class="r-hero-val" id="rDaily">34분</strong>
+        <span class="r-sub" id="rHeroSub">조각잠 20분 + 잘려나간 회복 14분</span>
+      </div>
+
+      <p class="r-reason" id="rReason">알람 5개가 06:40부터 07:00까지 5분마다 울려, 마지막 90분 사이클이 70분 + 5분×4조각으로 끊겼어요.</p>
+
+      <div class="r-rule" aria-hidden="true"></div>
+
+      <dl class="r-rows">
+        <div class="r-row"><dt>희망 기상 시각</dt><dd id="rWake">07:00</dd></div>
+        <div class="r-row"><dt>첫 알람 시각</dt><dd id="rFirst">06:40</dd></div>
+        <div class="r-row"><dt>알람 개수</dt><dd id="rAlarms">5개</dd></div>
+        <div class="r-row"><dt>스누즈 간격</dt><dd id="rSnooze">5분</dd></div>
+        <div class="r-row"><dt>조각잠 시간 <small>(첫 알람~기상)</small></dt><dd id="rFrag">20분</dd></div>
+        <div class="r-row"><dt>깨어남 횟수</dt><dd id="rAwake">5번</dd></div>
+        <div class="r-row"><dt>잘려나간 회복 <small>(조각잠의 70%)</small></dt><dd id="rRecovery">14분</dd></div>
+      </dl>
+
+      <div class="r-rule" aria-hidden="true"></div>
+
+      <div class="r-install">
+        <span class="r-install-kicker">피곤함 할부 청구서</span>
+        <div class="r-inst-row"><span>하루</span><b id="rDay">34분</b></div>
+        <div class="r-inst-row"><span>한 달 <small>(평일 22일)</small></span><b id="rMonth">12시간 28분</b></div>
+        <div class="r-inst-row r-inst-year"><span>1년 <small>(평일 264일)</small></span><b id="rYear">149시간 36분</b></div>
+        <span class="r-inst-sub" id="rYearSub">1년 = 6일 5시간 36분 · 평일 264일(22일 × 12개월) 기준</span>
+      </div>
+
+      <div class="r-one">
+        <span class="r-one-kicker">딱 1개 알람으로 갈아타면</span>
+        <b class="r-one-line" id="rOne">취침 23:30 → 알람 07:00 하나만 (5사이클 · 7시간 30분)</b>
+        <span class="r-one-sub" id="rOneSub">지금 알람 5개(06:40~07:00)를 1개로 줄이면 하루 34분 → 0분.</span>
+      </div>
+
+      <div class="r-foot">
+        <span class="r-foot-line" id="rIssued">발행 2027.01.02 18:10 · NO.SZ-0102-34 · 100% 기기 안 계산</span>
+        <span class="r-foot-brand">@l.siheon_ · 제일 쉬운 웰니스</span>
+      </div>
+
+      <!-- 내일 아침 1개 알람 도전 도장 -->
+      <div class="r-stamp" id="rStamp" aria-hidden="true">
+        <span class="stamp-word">1개 알람<br>도전</span>
+        <small class="stamp-sub" id="stampSub">내일 아침</small>
+        <small class="stamp-date" id="stampDate">2027.01.03</small>
+      </div>
+    </article>
+
+    <button type="button" class="cta-receipt" id="btnCard">🖼 영수증 카드 PNG 저장</button>
+    <p class="honest-note"><b>수면 관성과 90분 수면 주기를 참고한 재미·습관용 추정치이며 의학적 진단이 아닙니다.</b> 입력한 시각·개수는 서버로 가지 않아요.</p>
+  </section>
+
+  <!-- 4. 최적 1개 알람 추천 -->
+  <section class="card rec-card" aria-label="최적 1개 알람 추천">
+    <div class="card-head">
+      <span class="kicker">ONE ALARM · 딱 1개 알람</span>
+      <h2>90분 리듬에 맞춘 <span class="h2-accent">알람은 몇 시?</span></h2>
+    </div>
+
+    <div class="bed-block">
+      <span class="in-label">전날 취침 시각 <small>(선택)</small></span>
+      <div class="chip-row bed-chips" id="bedChips" role="group" aria-label="전날 취침 시각 선택"></div>
+    </div>
+
+    <p class="rec-guide" id="recGuide">취침 23:30에 잔다고 보고, 90분 사이클이 끝나는 시각을 골랐어요.</p>
+    <ol class="rec-list" id="recList"></ol>
+    <p class="rec-caveat" id="recCaveat" hidden></p>
+    <p class="rec-answer" id="recAnswer">→ 내일 아침 알람은 <b>07:00</b> 딱 1개.</p>
+    <p class="rec-save" id="recSave">지금 알람 5개(06:40~07:00)를 1개로 줄이면 하루 34분 → 0분.</p>
+  </section>
+
+  <!-- 5. 내일 아침 1개 알람 도전 -->
+  <section class="card challenge-card" id="challengeCard" data-active="0" aria-label="내일 아침 1개 알람 도전">
+    <div class="card-head">
+      <span class="kicker">ONE-ALARM CHALLENGE · 내일 아침 1개 알람 도전</span>
+      <h2>내일 아침, <span class="h2-accent">딱 1개만 울리게</span></h2>
+    </div>
+    <p class="challenge-copy">내일 아침 <b id="challengeAlarm">07:00</b> 알람 1개만 맞춰 두고, 스누즈는 꺼 두기. 도전하면 영수증에 도장이 찍혀요.</p>
+    <button type="button" class="cta-challenge" id="btnChallenge">내일 아침 1개 알람 도전하기</button>
+    <p class="challenge-state" id="challengeState">아직 도전 전이에요.</p>
+  </section>
+
+  <!-- 6. PWYW 후원 안내 + l.siheon_ -->
+  <section class="card routine-card" aria-label="후원 안내와 웰니스 채널">
+    <div class="pwyw-box">
+      <span class="kicker">PWYW · 커피값 후원</span>
+      <p>이 앱은 광고도 로그인도 없이 무료예요. 도움이 됐다면 원하는 만큼 후원(PWYW)으로 운영을 도와주세요. <b>후원 페이지는 곧 오픈 예정</b>이라 지금은 자리만 비워 둘게요.</p>
+    </div>
+    <a class="wellness-link" href="https://www.instagram.com/l.siheon_/" target="_blank" rel="noopener">
+      <span class="wl-badge">@l.siheon_</span>
+      <span class="wl-text">제일 쉬운 웰니스 — 잘 먹고 · 잘 자고 · 잘 움직이기</span>
+      <span class="wl-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <footer>
+    <p class="privacy">🔒 입력한 기상 시각·알람 개수는 서버로 전송되지 않고 기기 안에서만 계산돼요. 도전 기록은 이 기기의 브라우저에만 저장돼요.</p>
+    <a class="hub-link" href="https://dailyapplab.github.io/" target="_blank" rel="noopener">@daily.app.lab 다른 앱 보기 →</a>
+  </footer>
+
+</div>
+
+<!-- 영수증 카드 PNG 모달 -->
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="kicker">RECEIPT CARD · 피곤함 할부 청구서 1080×1440</span>
+        <h3 class="modal-title" id="cardModalTitle">영수증 카드 미리보기</h3>
+      </div>
+      <button type="button" class="modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="receipt-frame">
+      <canvas id="cardCanvas" width="1080" height="1440" aria-label="스누즈택스 피곤함 할부 청구서 이미지 미리보기"></canvas>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="cta-download" id="btnDownload">영수증 카드 저장 (PNG)</button>
+      <button type="button" class="ghost" id="btnShare" hidden>공유 시트로 보내기</button>
+      <button type="button" class="ghost" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./js/snoozetaxcalc.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
